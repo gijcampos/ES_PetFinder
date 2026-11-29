@@ -24,7 +24,7 @@ def cadastro(request, id_tutor):
     else:
         form = ClinicaForm()
         
-    return render(request, 'clinica/cadastro_clinica.html', {'form': form, 'tutor': tutor}) # --> COLOCAR UMA ROTA HTML PARA TELA DE CADASTRO
+    return render(request, 'clinica/cadastrar_clinica.html', {'form': form, 'tutor': tutor}) # --> COLOCAR UMA ROTA HTML PARA TELA DE CADASTRO
 
 # ===== LISTAGEM DAS CLINICAS =====
 
