@@ -34,7 +34,7 @@ header {
   gap: 16px;
   padding: 16px 40px;
   background-color: var(--branco);
-  background-image: url("/static/img/pagina-patinhas-clara.png");
+  background-image: url("/static/core/img/pagina-patinhas-clara.png");
   background-size: cover;
 }
 .brand { display: flex; align-items: center; gap: 14px; text-decoration: none; }
@@ -80,7 +80,7 @@ h1 { margin-bottom: 16px; font-weight: 300; font-size: clamp(1.8rem, 4.5vw, 3rem
   position: absolute;
   inset: 0;
   overflow: hidden;
-  background: #e2ebe9 url("/static/img/mapa.svg") center / cover no-repeat;
+  background: #e2ebe9 url("/static/core/img/mapa.svg") center / cover no-repeat;
   border-radius: 28px;
 }
 #mapa svg { display: block; width: 100%; height: 100%; }
