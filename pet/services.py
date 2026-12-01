@@ -97,7 +97,7 @@ def obter_historico_diario(pet, data_consulta: date, tutor=None, raio_seguro_met
 
         linha_do_tempo.append({
             "id": reg.id_localizacao,
-            "horario": reg.data_hora.strftime("%H:%M"),
+            "horario": timezone.localtime(reg.data_hora).strftime("%H:%M"),
             "latitude": float(reg.latitude),
             "longitude": float(reg.longitude),
             "distancia_metros": distancia,
@@ -162,7 +162,7 @@ def obter_status_tempo_real_pet(pet, tutor=None, raio_seguro_metros: int = 10):
         "tem_localizacao": True,
         "ao_vivo": ao_vivo,
         "segundos_atras": segundos_atras,
-        "ultima_atualizacao": ultima_loc.data_hora.strftime("%d/%m/%Y às %H:%M"),
+        "ultima_atualizacao": timezone.localtime(ultima_loc.data_hora).strftime("%d/%m/%Y às %H:%M"),
         "latitude": float(ultima_loc.latitude),
         "longitude": float(ultima_loc.longitude),
         "distancia_metros": distancia,

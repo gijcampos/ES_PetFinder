@@ -3,7 +3,7 @@ from .models import Pet, PetTutor
 from .forms import PetsForm
 from datetime import date, datetime, timedelta
 from django.contrib import messages
-from .services import obter_historico_diario, obter_status_tempo_real_pet
+from .services import (obter_endereco_base_pet, obter_historico_diario, obter_status_tempo_real_pet,)
 from django.http import JsonResponse
 
 # ===== LISTAR PETS =====
@@ -112,7 +112,7 @@ def historico_localizacao(request, id_coleira):
     }
 
     # O pessoal do front-end vai criar/editar este arquivo HTML:
-    return render(request, "pet/", context) # --> COLOCAR ROTA HTML DA TELA DO HISTORICO DE LOCALIZAÇAO
+    return render(request, "pet/historico_localizacao.html", context) # --> COLOCAR ROTA HTML DA TELA DO HISTORICO DE LOCALIZAÇAO
 
 # ===== TELA INICIAL + API EM TEMPO REAL =====
 
@@ -134,3 +134,60 @@ def api_localizacao_tempo_real(request, id_coleira):
     dados = obter_status_tempo_real_pet(pet)
 
     return JsonResponse(dados)
+
+# ===== ENDPOINTS JSON PARA O HISTÓRICO DE LOCALIZAÇÃO =====
+
+def api_listar_pets_tutor(request):
+    id_usuario = request.session.get('id_usuario')
+    if not id_usuario:
+        return JsonResponse([], safe=False)
+
+    vinculos = PetTutor.objects.filter(id_tutor_id=id_usuario).select_related('id_coleira')
+    pets = [{"id": v.id_coleira.id_coleira, "nome": v.id_coleira.nome} for v in vinculos]
+    
+    return JsonResponse(pets, safe=False)
+
+def api_historico_localizacao_pet(request, id_coleira):
+    pet = get_object_or_404(Pet, pk=id_coleira)
+
+    data_str = request.GET.get('data')
+    try:
+        data_consulta = datetime.strptime(data_str, "%Y-%m-%d").date() if data_str else date.today()
+    except ValueError:
+        data_consulta = date.today()
+
+    id_usuario = request.session.get('id_usuario')
+    tutor = None
+    if id_usuario:
+        vinculo = PetTutor.objects.filter(id_coleira=pet, id_tutor_id=id_usuario).select_related('id_tutor').first()
+        if vinculo:
+            tutor = vinculo.id_tutor
+
+    endereco_base = obter_endereco_base_pet(pet, tutor=tutor)
+    dados = obter_historico_diario(pet=pet, data_consulta=data_consulta, tutor=tutor)
+
+    casa = None
+    if endereco_base:
+        num = endereco_base.numero if endereco_base.numero else "S/N"
+        casa = {
+            "lat": float(endereco_base.latitude),
+            "lng": float(endereco_base.longitude),
+            "endereco": f"{endereco_base.logradouro}, Nº {num}",
+        }
+
+    registros = [
+        {
+            "hora": r["horario"],
+            "lat": r["latitude"],
+            "lng": r["longitude"],
+            "local": "",
+            "titulo": r["titulo"],
+        }
+        for r in dados["registros"]
+    ]
+
+    return JsonResponse({
+        "casa": casa,
+        "raio_m": dados["centro_mapa"]["raio_metros"],
+        "registros": registros,
+    })
