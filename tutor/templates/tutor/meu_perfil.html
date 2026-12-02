@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PetFinder | Meu perfil</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500&family=Quicksand:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="cadastro.css">
+  <link rel="stylesheet" href="perfil.css">
+</head>
+<body>
+  <header class="topo">
+    <img class="logo" src="PetFinder-Logo.png" alt="PetFinder - Coleira inteligente"
+         onerror="this.style.display='none'">
+  </header>
+
+  <main class="pagina-perfil">
+    <h1>MEU PERFIL</h1>
+
+    <div class="colunas">
+      <!-- Dados do tutor (tela 2.4) -->
+      <section class="cartao" aria-labelledby="nome-tutor">
+        <div class="cabecalho-perfil">
+          <div class="avatar" id="avatar" aria-hidden="true">T</div>
+          <h2 id="nome-tutor">Thais Souza</h2>
+        </div>
+
+        <form id="form-perfil" method="post" action="" novalidate>
+          <!-- BACK: incluir {% csrf_token %} aqui ao integrar com o Django -->
+
+          <div class="grupo">
+            <label for="nome">Nome completo:</label>
+            <input class="entrada" type="text" id="nome" name="nome" value="Thais Souza"
+                   autocomplete="name" readonly aria-describedby="erro-nome">
+            <p class="erro-campo" id="erro-nome" role="alert"></p>
+          </div>
+
+          <div class="grupo">
+            <label for="email">E-mail:</label>
+            <input class="entrada" type="email" id="email" name="email" value="thaisssss@alunos.utfpr.edu.br"
+                   autocomplete="email" readonly aria-describedby="erro-email">
+            <p class="erro-campo" id="erro-email" role="alert"></p>
+          </div>
+
+          <div class="grupo">
+            <label for="telefone">Telefone de contato:</label>
+            <input class="entrada" type="tel" id="telefone" name="telefone" value="(44) 99999-9999"
+                   inputmode="numeric" maxlength="15" autocomplete="tel" readonly
+                   aria-describedby="erro-telefone">
+            <p class="erro-campo" id="erro-telefone" role="alert"></p>
+          </div>
+
+          <div class="grupo">
+            <label for="senha">Senha:</label>
+            <input class="entrada" type="password" id="senha" name="senha" value="12345678"
+                   autocomplete="new-password" readonly aria-describedby="erro-senha">
+            <p class="erro-campo" id="erro-senha" role="alert"></p>
+          </div>
+
+          <div class="acoes-perfil">
+            <button class="botao verde" type="submit" id="btn-editar">Editar perfil</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Exclusão de conta (tela 2.4) -->
+      <aside class="cartao exclusao" aria-labelledby="titulo-exclusao">
+        <h2 id="titulo-exclusao">Excluir conta</h2>
+        <p>Remove permanentemente seus dados e os pets cadastrados.</p>
+        <div class="acoes">
+          <button class="botao vermelho" type="button" id="btn-excluir">Excluir conta</button>
+          <!-- BACK: ajustar o link para a página inicial do tutor -->
+          <a class="botao cinza" href="meu_ambiente.html">voltar para meu ambiente</a>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Modal de confirmação (tela 2.5 do Figma) -->
+  <div class="fundo-modal" id="modal-confirmar" hidden>
+    <div class="modal pequeno" role="dialog" aria-modal="true" aria-labelledby="confirmar-titulo">
+      <button class="fechar" type="button" id="confirmar-fechar" aria-label="Fechar">X</button>
+      <h2 id="confirmar-titulo">Atenção!</h2>
+      <p>Você tem certeza que deseja excluir esse cadastro?</p>
+      <div class="botoes">
+        <button class="botao verde" type="button" id="confirmar-sim">Sim</button>
+        <button class="botao vermelho" type="button" id="confirmar-nao">Não</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de exclusão realizada (tela 2.6 do Figma) -->
+  <div class="fundo-modal" id="modal-excluida" hidden>
+    <div class="modal pequeno" role="dialog" aria-modal="true" aria-labelledby="excluida-titulo">
+      <a class="fechar" href="tela_login.html" aria-label="Fechar e ir para o login">X</a>
+      <h2 id="excluida-titulo">Atenção!</h2>
+      <p class="grande">Conta excluída com sucesso!</p>
+    </div>
+  </div>
+
+  <script src="perfil.js"></script>
+</body>
+</html>

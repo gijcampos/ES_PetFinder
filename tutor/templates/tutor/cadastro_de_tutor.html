@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PetFinder | Cadastro de tutor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500&family=Quicksand:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="cadastro.css">
+</head>
+<body>
+  <header class="topo">
+    <img class="logo" src="PetFinder-Logo.png" alt="PetFinder - Coleira inteligente"
+         onerror="this.style.display='none'">
+  </header>
+
+  <main class="pagina">
+    <section class="cartao" aria-labelledby="titulo">
+      <h1 id="titulo">CADASTRO DE TUTOR</h1>
+      <p class="subtitulo">Crie sua conta de tutor para monitorar e cuidar do seu pet.</p>
+
+      <form id="form-cadastro" method="post" action="" novalidate>
+        <!-- BACK: incluir {% csrf_token %} aqui ao integrar com o Django -->
+
+        <div class="grupo">
+          <label for="nome">Nome completo:*</label>
+          <input class="entrada" type="text" id="nome" name="nome"
+                 autocomplete="name" required aria-describedby="erro-nome">
+          <p class="erro-campo" id="erro-nome" role="alert"></p>
+        </div>
+
+        <div class="grupo">
+          <label for="email">E-mail:*</label>
+          <input class="entrada" type="email" id="email" name="email"
+                 autocomplete="email" required aria-describedby="erro-email">
+          <p class="erro-campo" id="erro-email" role="alert"></p>
+        </div>
+
+        <div class="grupo">
+          <label for="telefone">Telefone de contato:*</label>
+          <input class="entrada" type="tel" id="telefone" name="telefone"
+                 placeholder="(44) 99999-9999" inputmode="numeric" maxlength="15"
+                 autocomplete="tel" required aria-describedby="erro-telefone">
+          <p class="erro-campo" id="erro-telefone" role="alert"></p>
+        </div>
+
+        <div class="grupo">
+          <label for="senha">Senha (8 caracteres):*</label>
+          <input class="entrada" type="password" id="senha" name="senha"
+                 placeholder="Mínimo de 8 caracteres"
+                 autocomplete="new-password" required aria-describedby="erro-senha">
+          <p class="erro-campo" id="erro-senha" role="alert"></p>
+        </div>
+
+        <div class="rodape-form">
+          <p class="obrigatorio">*Campos obrigatórios</p>
+          <div class="botoes">
+            <a class="botao vermelho" href="tela_login.html">Cancelar</a>
+            <button class="botao verde" type="submit">Salvar</button>
+          </div>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <!-- Modal de sucesso (tela 1.1 do Figma) -->
+  <div class="fundo-modal" id="modal-sucesso" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
+      <a class="fechar" href="tela_login.html" aria-label="Fechar e ir para o login">X</a>
+      <h2 id="modal-titulo">Parabéns!</h2>
+      <p>Cadastro de tutor realizado com sucesso!</p>
+    </div>
+  </div>
+
+  <script src="cadastro_de_tutor/demo.js"></script>
+  <script src="cadastro.js"></script>
+</body>
+</html>
