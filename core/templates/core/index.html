@@ -67,8 +67,8 @@
 
   <main class="pagina">
     <div class="barra">
-      <h1 id="saudacao">Olá!</h1>
-      <button class="botao vermelho" type="button" id="btn-sair">Sair</button>
+      <h1 id="saudacao">Olá, {{ usuario.nome }}!</h1>
+      <a class="botao vermelho" href="{% url 'tutor:login' %}">Sair</a>
     </div>
 
     <div class="grade">
@@ -114,35 +114,5 @@
     </div>
   </main>
 
-  <script>
-    if (typeof Demo === "undefined") {
-      alert("Não foi possível carregar o arquivo cadastro_de_tutor/demo.js. Confira se ele está nessa pasta, dentro de front.");
-      throw new Error("demo.js não carregou");
-    }
-    // BACK: usar o usuário da sessão (request.user).
-    // Quem é o tutor? ?id=1 na URL ou o e-mail guardado no login (simulação).
-    const params = new URLSearchParams(location.search);
-    const emailLogado = localStorage.getItem("usuarioLogado");
-    const tutor = Demo.listar().find((t) =>
-      params.has("id") ? t.id === Number(params.get("id"))
-                       : emailLogado && t.email.toLowerCase() === emailLogado.toLowerCase());
-    if (!tutor) location.replace("tela_login.html");
-
-    // Saudação com o nome do tutor
-    document.getElementById("saudacao").textContent = "Olá, " + tutor.nome + "!";
-
-    // Mantém o ?id= nos links, quando ele existir
-    if (params.has("id")) {
-      document.querySelectorAll("a[data-repassar-id]").forEach((a) => {
-        a.href = a.getAttribute("href") + "?id=" + encodeURIComponent(params.get("id"));
-      });
-    }
-
-    // Sair: encerra a sessão e volta ao login
-    document.getElementById("btn-sair").addEventListener("click", () => {
-      localStorage.removeItem("usuarioLogado");   // BACK: encerrar a sessão (logout)
-      location.href = "tela_login.html";
-    });
-  </script>
 </body>
 </html>
