@@ -1,3 +1,4 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -7,12 +8,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style2.css">
+  <link rel="stylesheet" href="{% static 'css/pet.css' %}">
 </head>
 <body>
   <header>
-    <a href="login.html" aria-label="PetFinder - voltar ao início">
-      <img class="logo" src="PetFinder-Logo.png" alt="PetFinder - Coleira inteligente"
+    <a href="{% url 'core:index' %}" aria-label="PetFinder - voltar ao início">
+      <img class="logo" src="{% static 'img/PetFinder-Logo.png' %}" alt="PetFinder - Coleira inteligente"
            onerror="this.style.display='none'">
     </a>
   </header>
@@ -21,7 +22,8 @@
     <section class="cartao">
       <h1>Cadastre seu pet!</h1>
 
-      <form id="form-pet">
+      <form id="form-pet" method="POST">
+        {% csrf_token %}
         <div class="grade">
           <div class="nome">
             <label for="nome">Nome*</label>
@@ -48,10 +50,10 @@
           </div>
 
           <div class="coleira">
-            <label for="coleira">ID da coleira*</label>
+            <label for="id_disp_rastreamento">ID da coleira*</label>
             <div class="campo-prefixo">
               <span aria-hidden="true">#</span>
-              <input id="coleira" name="coleira" type="text" autocomplete="off" required>
+              <input id="id_disp_rastreamento" name="id_coleira" type="text" autocomplete="off" required>
             </div>
           </div>
 
@@ -61,7 +63,7 @@
           </div>
         </div>
 
-        <p class="status" id="status" role="status"></p>
+        <p class="status" id="status" role="status">{% for campo, erros in form.errors.items %}{% for erro in erros %}{{ campo }}: {{ erro }} {% endfor %}{% endfor %}</p>
 
         <div class="rodape">
           <p class="obrigatorio">*Campos obrigatórios</p>
@@ -74,32 +76,6 @@
     </section>
   </main>
 
-  <script>
-    const form = document.getElementById("form-pet");
-    const status = document.getElementById("status");
-
-    const coleira = document.getElementById("coleira");
-    coleira.addEventListener("input", () => {
-      coleira.value = coleira.value.replace(/^#+/, "");
-    });
-
-    document.getElementById("cancelar").addEventListener("click", () => {
-      form.reset();
-      status.textContent = "";
-      if (history.length > 1) history.back();
-    });
-
-    form.addEventListener("submit", (e) => {
-      e.preventDefault(); 
-
-      const pet = Object.fromEntries(new FormData(form).entries());
-      Object.keys(pet).forEach((k) => (pet[k] = pet[k].trim()));
-
-      console.log("Pet para salvar:", pet);
-
-      status.textContent = "Pet cadastrado com sucesso!";
-      form.reset();
-    });
-  </script>
+  <script src="{% static 'js/pet.js' %}"></script>
 </body>
 </html>

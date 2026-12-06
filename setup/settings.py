@@ -106,6 +106,7 @@ if 'test' in sys.argv:
         'ENGINE': 'django.db.backends.sqlite3',
         'NAME': ':memory:',
     }
+    TEST_RUNNER = 'setup.test_runner.ManagedModelTestRunner'
     MIGRATION_MODULES = {
         'tutor': None,
         'pet': None,
