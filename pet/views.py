@@ -10,21 +10,25 @@ from django.http import JsonResponse
 
 def listar_pets(request):
     pets = Pet.objects.all()
-    return render(request, 'pet/<listar_pets.html>', {'pets': pets})
+    return render(request, 'pet/listar_pets.html', {'pets': pets})
 
 # ===== CADASTRO DE PETS =====
 
 def cadastrar_pets(request):
     if request.method == 'POST':
-        form = PetsForm(request.POST)
+        dados = request.POST.copy()
+        # O tutor é o usuário logado (o HTML não envia esse campo)
+        if not dados.get('tutor') and request.session.get('id_usuario'):
+            dados['tutor'] = request.session['id_usuario']
+        form = PetsForm(dados)
 
         if form.is_valid():
             form.save()
-            return redirect("listar_pets")
+            return redirect('pet:listar_pets')
 
     else:
         form = PetsForm()
-    return render(request, 'pet/cadastrar_pets.html', {'form': form})
+    return render(request, 'pet/cadastro_pet.html', {'form': form})
 
 # ===== EDIÇÃO DE PETS =====
 
@@ -32,16 +36,20 @@ def editar_pets(request, id):
     pets = get_object_or_404(Pet, pk=id)
 
     if request.method == 'POST':
-        form = PetsForm(request.POST, instance=pets)
+        dados = request.POST.copy()
+        # O tutor é o usuário logado (o HTML não envia esse campo)
+        if not dados.get('tutor') and request.session.get('id_usuario'):
+            dados['tutor'] = request.session['id_usuario']
+        form = PetsForm(dados, instance=pets)
 
         if form.is_valid():
             form.save()
-            return redirect('listar_pets')
+            return redirect('pet:listar_pets')
 
     else:
         form = PetsForm(instance=pets)
 
-    return render(request, 'pet/<editar_pets.html>', {'form': form, 'pets': pets})
+    return render(request, 'pet/editar_pets.html', {'form': form, 'pets': pets})
 
 # ===== EXCLUSÃO DE PETS =====
 
@@ -50,9 +58,9 @@ def excluir_pets(request, id):
 
     if request.method == 'POST':
         pets.delete()
-        return redirect('listar_pets')
+        return redirect('pet:listar_pets')
 
-    return render(request, 'pet/<excluir_pets.html>', {'pets': pets})
+    return render(request, 'pet/excluir_pets.html', {'pets': pets})
 
 # ===== HISTORICO DE LOCALIZAÇÃO =====
 
@@ -64,7 +72,7 @@ def historico_localizacao(request, id_coleira):
     # Exemplo assumindo que o id_usuario está na sessão:
     id_usuario = request.session.get('id_usuario')
     if not id_usuario:
-        return redirect('login')  # Ajuste para o nome da rota de login de vocês
+        return redirect('tutor:login')  # Ajuste para o nome da rota de login de vocês
 
     vinculo = PetTutor.objects.filter(
         id_coleira=pet,
@@ -73,7 +81,7 @@ def historico_localizacao(request, id_coleira):
 
     if not vinculo:
         messages.error(request, "Você não tem permissão para visualizar este pet.")
-        return redirect('listar_pets')  # Ajuste para a rota principal de pets
+        return redirect('pet:listar_pets')  # Ajuste para a rota principal de pets
 
     # 3. Tratamento da data selecionada (?data=YYYY-MM-DD)
     data_str = request.GET.get('data')
@@ -122,7 +130,7 @@ def tela_inicial_tutor(request, id_tutor):
     pets = [v.id_coleira for v in vinculos]
     pet_inicial = obter_status_tempo_real_pet(pets[0]) if pets else None
 
-    return render(request, 'home_tutor.html', {
+    return render(request, 'pet/home_tutor.html', {
         'pets': pets,
         'pet_inicial': pet_inicial,
         'id_tutor': id_tutor,
