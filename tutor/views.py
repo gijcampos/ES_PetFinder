@@ -98,7 +98,7 @@ def alternar_modo_fora_cidade(request, id_tutor):
     status = "ativado" if tutor.modo_fora_cidade else "desativado"
     messages.success(request, f"Modo 'Fora da cidade' {status} com sucesso!")
     
-    return redirect('listar_pets')  # --> Colocar uma Rota HTML que faça mais sentido.
+    return redirect('pet:listar_pets')  # --> Colocar uma Rota HTML que faça mais sentido.
 
 # ===== AMBIENTE PRINCIPAL DO SITE =====
 

@@ -132,7 +132,7 @@ class PetServicesUnitTest(TestCase):
 
     def test_api_localizacao_tempo_real_retorna_json(self):
         client = Client()
-        url = reverse("api_localizacao_tempo_real", args=[self.pet.id_coleira])
+        url = reverse("pet:api_localizacao_tempo_real", args=[self.pet.id_coleira])
         response = client.get(url)
 
         self.assertEqual(response.status_code, 200)
@@ -185,14 +185,14 @@ class PetViewsAndApisUnitTest(TestCase):
 
     @patch("pet.views.render", return_value=HttpResponse("OK"))
     def test_listar_pets(self, mock_render):
-        response = self.client.get(reverse("listar_pets"))
+        response = self.client.get(reverse("pet:listar_pets"))
         self.assertEqual(response.status_code, 200)
         contexto = mock_render.call_args[0][2]
         self.assertIn(self.pet, contexto["pets"])
 
     @patch("pet.views.render", return_value=HttpResponse("OK"))
     def test_cadastrar_pets_get_e_post_valido(self, mock_render):
-        url = reverse("cadastrar_pets")
+        url = reverse("pet:cadastrar_pets")
 
         resp_get = self.client.get(url)
         self.assertEqual(resp_get.status_code, 200)
@@ -206,13 +206,13 @@ class PetViewsAndApisUnitTest(TestCase):
             "tutor": self.tutor.pk,
         }
         resp_post = self.client.post(url, data=dados)
-        self.assertRedirects(resp_post, reverse("listar_pets"), fetch_redirect_response=False)
+        self.assertRedirects(resp_post, reverse("pet:listar_pets"), fetch_redirect_response=False)
         self.assertTrue(Pet.objects.filter(id_coleira="COL000011", nome="Mia").exists())
         self.assertTrue(PetTutor.objects.filter(id_coleira_id="COL000011", id_tutor=self.tutor).exists())
 
     @patch("pet.views.render", return_value=HttpResponse("OK"))
     def test_editar_pets_get_e_post(self, mock_render):
-        url = reverse("editar_pets", args=[self.pet.id_coleira])
+        url = reverse("pet:editar_pets", args=[self.pet.id_coleira])
 
         resp_get = self.client.get(url)
         self.assertEqual(resp_get.status_code, 200)
@@ -226,7 +226,7 @@ class PetViewsAndApisUnitTest(TestCase):
             "tutor": self.tutor.pk,
         }
         resp_post = self.client.post(url, data=dados_atualizados)
-        self.assertRedirects(resp_post, reverse("listar_pets"), fetch_redirect_response=False)
+        self.assertRedirects(resp_post, reverse("pet:listar_pets"), fetch_redirect_response=False)
 
         self.pet.refresh_from_db()
         self.assertEqual(self.pet.nome, "Thor Atualizado")
@@ -234,23 +234,23 @@ class PetViewsAndApisUnitTest(TestCase):
 
     @patch("pet.views.render", return_value=HttpResponse("OK"))
     def test_excluir_pets_get_e_post(self, mock_render):
-        url = reverse("excluir_pets", args=[self.pet.id_coleira])
+        url = reverse("pet:excluir_pets", args=[self.pet.id_coleira])
 
         resp_get = self.client.get(url)
         self.assertEqual(resp_get.status_code, 200)
 
         resp_post = self.client.post(url)
-        self.assertRedirects(resp_post, reverse("listar_pets"), fetch_redirect_response=False)
+        self.assertRedirects(resp_post, reverse("pet:listar_pets"), fetch_redirect_response=False)
         self.assertFalse(Pet.objects.filter(id_coleira=self.pet.id_coleira).exists())
 
     # ===== TELA DE HISTÓRICO DE LOCALIZAÇÃO =====
 
     @patch("pet.views.redirect", return_value=HttpResponse("Redirect Login", status=302))
     def test_historico_localizacao_sem_login_redireciona(self, mock_redirect):
-        url = reverse("historico_localizacao", args=[self.pet.id_coleira])
+        url = reverse("pet:historico_localizacao", args=[self.pet.id_coleira])
         response = self.client.get(url)
         self.assertEqual(response.status_code, 302)
-        mock_redirect.assert_called_once_with("login")
+        mock_redirect.assert_called_once_with("tutor:login")
 
     def test_historico_localizacao_tutor_sem_permissao_redireciona(self):
         outro_usuario = Usuario.objects.create(
@@ -262,9 +262,9 @@ class PetViewsAndApisUnitTest(TestCase):
         Tutor.objects.create(id_tutor=outro_usuario, modo_fora_cidade=False)
         self._autenticar_sessao(outro_usuario.pk)
 
-        url = reverse("historico_localizacao", args=[self.pet.id_coleira])
+        url = reverse("pet:historico_localizacao", args=[self.pet.id_coleira])
         response = self.client.get(url)
-        self.assertRedirects(response, reverse("listar_pets"), fetch_redirect_response=False)
+        self.assertRedirects(response, reverse("pet:listar_pets"), fetch_redirect_response=False)
 
     def test_historico_localizacao_autorizado_e_filtros_data(self):
         self._autenticar_sessao(self.usuario.pk)
@@ -280,7 +280,7 @@ class PetViewsAndApisUnitTest(TestCase):
             longitude=Decimal("-52.378200"),
         )
 
-        url = reverse("historico_localizacao", args=[self.pet.id_coleira])
+        url = reverse("pet:historico_localizacao", args=[self.pet.id_coleira])
 
         # Data específica válida (ontem)
         resp_ontem = self.client.get(url, {"data": ontem.strftime("%Y-%m-%d")})
@@ -302,7 +302,7 @@ class PetViewsAndApisUnitTest(TestCase):
 
     def test_historico_localizacao_coleira_inexistente_404(self):
         self._autenticar_sessao(self.usuario.pk)
-        url = reverse("historico_localizacao", args=["COL999999"])
+        url = reverse("pet:historico_localizacao", args=["COL999999"])
         response = self.client.get(url)
         self.assertEqual(response.status_code, 404)
 
@@ -310,7 +310,7 @@ class PetViewsAndApisUnitTest(TestCase):
 
     @patch("pet.views.render", return_value=HttpResponse("OK"))
     def test_tela_inicial_tutor(self, mock_render):
-        url = reverse("tela_inicial_tutor", args=[self.tutor.pk])
+        url = reverse("pet:tela_inicial_tutor", args=[self.tutor.pk])
         response = self.client.get(url)
         self.assertEqual(response.status_code, 200)
         contexto = mock_render.call_args[0][2]
@@ -318,7 +318,7 @@ class PetViewsAndApisUnitTest(TestCase):
         self.assertIsNotNone(contexto["pet_inicial"])
 
     def test_api_listar_pets_tutor(self):
-        url = reverse("api_listar_pets_tutor")
+        url = reverse("pet:api_listar_pets_tutor")
 
         # Sem sessão -> retorna lista vazia
         resp_anonimo = self.client.get(url)
@@ -347,7 +347,7 @@ class PetViewsAndApisUnitTest(TestCase):
             longitude=Decimal("-52.378200"),
         )
 
-        url = reverse("api_historico_localizacao_pet", args=[self.pet.id_coleira])
+        url = reverse("pet:api_historico_localizacao_pet", args=[self.pet.id_coleira])
         response = self.client.get(url, {"data": hoje.strftime("%Y-%m-%d")})
 
         self.assertEqual(response.status_code, 200)
@@ -360,11 +360,11 @@ class PetViewsAndApisUnitTest(TestCase):
 
     def test_api_endpoints_coleira_inexistente_404(self):
         resp_tempo_real = self.client.get(
-            reverse("api_localizacao_tempo_real", args=["COL999999"])
+            reverse("pet:api_localizacao_tempo_real", args=["COL999999"])
         )
         self.assertEqual(resp_tempo_real.status_code, 404)
 
         resp_historico = self.client.get(
-            reverse("api_historico_localizacao_pet", args=["COL999999"])
+            reverse("pet:api_historico_localizacao_pet", args=["COL999999"])
         )
         self.assertEqual(resp_historico.status_code, 404)
