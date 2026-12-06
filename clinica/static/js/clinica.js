@@ -1,17 +1,22 @@
 "use strict";
 
-const CLINICAS = [
-  { numero: 1, nome: "Clínica Veterinária São Francisco", endereco: "Rua das safiras, 156 - 58462-020",
-    metros: 200, aberto: true, favorita: true, x: 29.5, y: 74.2 },
-  { numero: 2, nome: "Clínica Veterinária Happy Pet", endereco: "Rua Francisco de Abreu, 1798 - 58752-100",
-    metros: 800, aberto: false, favorita: false, x: 20.3, y: 37.3 },
-  { numero: 3, nome: "Clínica Veterinária Campo Pets", endereco: "Av Joaquim Avundano, 336 - 54590-068",
-    metros: 1500, aberto: true, favorita: false, x: 79.6, y: 72.3 },
-  { numero: 4, nome: "Clínica Veterinária Pet 24h", endereco: "Av das Rosas, 4256 - 57596-326",
-    metros: 450, aberto: true, favorita: false, x: 33.8, y: 86.4 },
-  { numero: 5, nome: "Clínica Veterinária Vida Animal", endereco: "Rua das Acácias, 920 - 57210-340",
-    metros: 1100, aberto: true, favorita: false, x: 20.8, y: 13.4 },
+// Clínicas vindas do Django (views.listar -> services.listar_clinicas_com_status).
+// O banco ainda não guarda a posição no mapa nem a distância: os pinos usam posições fixas
+// do mapa simulado e, no lugar da distância, aparece o horário (ex.: "Fecha às 18:00").
+const POSICOES_MAPA = [
+  { x: 29.5, y: 74.2 }, { x: 20.3, y: 37.3 }, { x: 79.6, y: 72.3 }, { x: 33.8, y: 86.4 },
+  { x: 20.8, y: 13.4 }, { x: 55.0, y: 30.0 }, { x: 65.0, y: 55.0 }, { x: 45.0, y: 60.0 },
 ];
+
+const CLINICAS = JSON.parse(document.getElementById("dados-clinicas").textContent).map((c, i) => ({
+  numero: i + 1,
+  nome: c.nome,
+  endereco: c.endereco,
+  detalhe: c.detalhe_horario,
+  aberto: c.aberta,
+  favorita: c.favorita,
+  ...POSICOES_MAPA[i % POSICOES_MAPA.length],
+}));
 
 const $palco = document.getElementById("palco");
 const $lista = document.getElementById("lista");
@@ -77,7 +82,7 @@ function criarItem(c) {
   li.append(
     topo,
     el("p", "endereco", c.endereco),
-    el("p", "distancia", textoDistancia(c.metros)),
+    el("p", "distancia", c.detalhe),
     el("span", "status " + (aberta ? "aberta" : "fechada"), aberta ? "ABERTA" : "FECHADA")
   );
 
@@ -104,10 +109,6 @@ function svgPino(numero) {
   const texto = numero === "" ? "" :
     `<text x="20" y="23.5" text-anchor="middle" font-size="12" font-weight="700" font-family="Montserrat, Arial, sans-serif" fill="#033960">${numero}</text>`;
   return `<svg viewBox="0 0 40 52" aria-hidden="true"><path d="M20 2C10 2 3 9.5 3 19c0 12 17 29 17 29s17-17 17-29C37 9.5 30 2 20 2z" fill="#d58386" stroke="#033960" stroke-width="3"/><circle cx="20" cy="19" r="9" fill="#fff"/>${texto}</svg>`;
-}
-
-function textoDistancia(m) {
-  return `Cerca de ${m.toLocaleString("pt-BR")}m de distância`;
 }
 
 function normalizar(t) {

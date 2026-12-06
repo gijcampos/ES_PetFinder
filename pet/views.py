@@ -15,16 +15,24 @@ def listar_pets(request):
 # ===== CADASTRO DE PETS =====
 
 def cadastrar_pets(request):
+    # O pet é vinculado ao tutor logado (id salvo na sessão pelo login)
+    id_usuario = request.session.get('id_usuario')
+    if not id_usuario:
+        return redirect('tutor:login')
+
     if request.method == 'POST':
-        form = PetsForm(request.POST)
+        dados = request.POST.copy()
+        dados['tutor'] = id_usuario
+        form = PetsForm(dados)
 
         if form.is_valid():
             form.save()
-            return redirect("listar_pets")
+            messages.success(request, "Pet cadastrado com sucesso!")
+            return redirect("cadastrar_pets")  # --> trocar por "listar_pets" quando existir a tela de listagem
 
     else:
         form = PetsForm()
-    return render(request, 'pet/cadastrar_pets.html', {'form': form})
+    return render(request, 'pet/cadastro_pet.html', {'form': form})
 
 # ===== EDIÇÃO DE PETS =====
 

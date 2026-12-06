@@ -28,7 +28,7 @@
         align-items: center;
         padding: 12px clamp(20px, 5vw, 56px);
         background-color: var(--branco);
-        background-image: url("img/pagina-patinhas-clara.png");
+        background-image: url("../img/pagina-patinhas-clara.png");
         background-size: cover;
         background-position: top left;
 }
@@ -166,3 +166,13 @@
       .acoes { width: 100%; gap: 16px; }
       button, .acoes a { flex: 1; width: auto; }
     }
+
+/* Erros devolvidos pelo Django ao salvar */
+.erros {
+  margin-bottom: 14px;
+  padding: 10px 16px 10px 32px;
+  color: #222;
+  background: #ffe1e1;
+  border: 1px solid var(--vermelho, #d00000);
+  border-radius: 12px;
+}

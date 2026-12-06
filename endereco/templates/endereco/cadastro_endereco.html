@@ -1,3 +1,4 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -17,7 +18,7 @@
     [hidden] { display: none !important; }
     body { min-height: 100vh; display: flex; flex-direction: column; font-family: var(--fonte-texto); background: var(--azul); color: var(--branco); }
 
-    .topo { padding: 16px 40px; background-color: var(--branco); background-image: url("pagina-patinhas-clara.png"); background-size: cover; }
+    .topo { padding: 16px 40px; background-color: var(--branco); background-image: url("{% static 'img/pagina-patinhas-clara.png' %}"); background-size: cover; }
     .logo { display: block; height: 130px; width: auto; }
 
     .pagina { flex: 1; padding: 16px 22px 28px; }
@@ -69,17 +70,18 @@
 </head>
 <body>
   <header class="topo">
-    <img class="logo" src="PetFinder-Logo.png" alt="PetFinder - Coleira inteligente" onerror="this.style.display='none'">
+    <img class="logo" src="{% static 'img/PetFinder-Logo.png' %}" alt="PetFinder - Coleira inteligente" onerror="this.style.display='none'">
   </header>
 
   <main class="pagina">
     <section class="cartao" aria-labelledby="titulo">
       <div class="titulo">
         <h1 id="titulo">CADASTRO DE ENDEREÇO</h1>
-        <a class="botao cinza" id="voltar" href="ambiente_usuario.html">voltar para meu ambiente</a>
+        <a class="botao cinza" id="voltar" href="{% url 'tutor:ambiente_tutor' %}">voltar para meu ambiente</a>
       </div>
 
-      <form id="form-endereco" novalidate>
+      <form id="form-endereco" method="post" action="{% url 'cadastrar' %}" novalidate>
+        {% csrf_token %}
         <div class="colunas">
           <div>
             <div class="grupo">
@@ -89,7 +91,7 @@
             </div>
             <div class="grupo">
               <label for="rua">Rua | Logradouro*</label>
-              <input class="entrada" id="rua" name="rua" autocomplete="address-line1" aria-required="true" aria-describedby="erro-rua">
+              <input class="entrada" id="rua" name="logradouro" autocomplete="address-line1" aria-required="true" aria-describedby="erro-rua">
               <p class="erro-campo" id="erro-rua" role="alert"></p>
             </div>
             <div class="grupo">
@@ -133,36 +135,42 @@
           <span></span>
         </div>
       </form>
+
+      {% if endereco %}
+      <!-- Enviado pelo botão "Excluir endereço" depois da confirmação -->
+      <form id="form-excluir" method="post" action="{% url 'excluir' endereco.pk %}" hidden>
+        {% csrf_token %}
+      </form>
+      {% endif %}
     </section>
   </main>
+
+  {{ endereco_tela|json_script:"endereco-salvo" }}
+  {{ enviado|json_script:"endereco-enviado" }}
+  {{ erros|json_script:"erros-servidor" }}
+  <script id="mensagens" type="application/json">[{% for m in messages %}{"tipo": "{{ m.tags|escapejs }}", "texto": "{{ m|escapejs }}"}{% if not forloop.last %},{% endif %}{% endfor %}]</script>
 
   <script>
     /* =====================================================================
        CAMADA DE DADOS (única parte que fala com o armazenamento)
-       Hoje: localStorage, só para simular. Quando o back estiver pronto,
-       troque o corpo destas 3 funções por fetch() às rotas dele.
-       O resto da tela não muda.
-       BACK: o tutor vem da sessão (request.user); aqui vem do "usuarioLogado".
+       O endereço salvo vem do Django (json_script acima). Salvar e excluir
+       enviam formulários para as rotas do app endereco; a página recarrega
+       e o resultado aparece no pop-up pelas mensagens do Django.
        ===================================================================== */
+    const lerJSON = (id) => JSON.parse(document.getElementById(id).textContent);
+    const paraTela = (e) => e && { ...e, estado: ESTADOS[e.uf] || e.uf };
+
     const Dados = {
-      chave() {
-        const p = new URLSearchParams(location.search);
-        const quem = p.has("id") ? "id-" + p.get("id") : localStorage.getItem("usuarioLogado");
-        return quem ? "pf_endereco_" + quem.toLowerCase() : null;
-      },
-      // BACK: GET /api/endereco/  -> objeto do endereço ou null (404)
       async obter() {
-        try { return JSON.parse(localStorage.getItem(this.chave())); } catch { return null; }
+        return paraTela(lerJSON("endereco-salvo"));
       },
-      // BACK: POST (novo) ou PUT (edição) /api/endereco/
-      // Campos: cep, rua, numero, bairro, cidade, estado, uf
       async salvar(endereco) {
-        localStorage.setItem(this.chave(), JSON.stringify(endereco));
-        return endereco;
+        f.cep.value = soDigitos(endereco.cep);   // o banco guarda só os 8 dígitos
+        f.estado.value = endereco.uf;            // e a sigla do estado
+        form.submit();
       },
-      // BACK: DELETE /api/endereco/
       async excluir() {
-        localStorage.removeItem(this.chave());
+        document.getElementById("form-excluir").submit();
       }
     };
 
@@ -338,16 +346,10 @@
       try {
         const v = await validar();
         if (!v.ok) return;
-        const foiEdicao = modo === "editar";
-        endereco = await Dados.salvar({   // BACK: salvar no banco
+        await Dados.salvar({
           cep: f.cep.value.trim(), rua: f.rua.value.trim(), numero: f.numero.value.trim(),
           bairro: f.bairro.value.trim(), cidade: f.cidade.value.trim(),
           estado: ESTADOS[v.uf], uf: v.uf
-        });
-        abrirModal({
-          titulo: "Parabéns!",
-          texto: foiEdicao ? "Endereço atualizado com sucesso!" : "Endereço cadastrado com sucesso!",
-          aoFechar: () => { preencher(endereco); setModo("visualizar"); document.getElementById("btn-editar").focus(); }
         });
       } finally { btn.disabled = false; }
     });
@@ -362,9 +364,7 @@
         titulo: "Atenção!", texto: "Você tem certeza que deseja excluir esse endereço?", pequeno: true,
         botoes: [
           { rotulo: "Sim", cor: "verde", acao: async () => {
-            await Dados.excluir();   // BACK: excluir o endereço no banco
-            endereco = null; cepCache = { cep: null, res: null };
-            abrirModal({ titulo: "Atenção!", texto: "Endereço excluído com sucesso!", aoFechar: () => { preencher(null); setModo("cadastro"); f.cep.focus(); } });
+            await Dados.excluir();
           } },
           { rotulo: "Não", cor: "vermelho", padrao: true }
         ]
@@ -373,8 +373,23 @@
 
     /* ---------- Início ---------- */
     (async () => {
-      endereco = await Dados.obter();   // BACK: carregar o endereço do tutor logado
-      if (endereco) { preencher(endereco); setModo("visualizar"); } else setModo("cadastro");
+      endereco = await Dados.obter();
+      const enviado = paraTela(lerJSON("endereco-enviado"));
+      const erros = lerJSON("erros-servidor");
+
+      if (enviado) {   // o Django recusou o envio: volta com o que foi digitado e mostra os erros
+        preencher(enviado);
+        setModo(endereco ? "editar" : "cadastro");
+        Object.entries(erros).forEach(([campo, textos]) => {
+          const c = campo === "logradouro" ? "rua" : campo;
+          if (CAMPOS.includes(c)) mensagem(c, textos.join(" "));
+          else abrirModal({ titulo: "ERRO", texto: textos.join(" ") });
+        });
+      } else if (endereco) { preencher(endereco); setModo("visualizar"); }
+      else setModo("cadastro");
+
+      lerJSON("mensagens").forEach((m) =>
+        abrirModal({ titulo: m.tipo === "success" ? "Parabéns!" : "Atenção!", texto: m.texto }));
     })();
   </script>
 </body>

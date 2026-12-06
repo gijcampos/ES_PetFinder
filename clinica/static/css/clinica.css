@@ -24,7 +24,7 @@ header {
   align-items: center;
   padding: 8px clamp(20px, 2.5vw, 24px);
   background-color: var(--branco);
-  background-image: url("img/pagina-patinhas-clara.png");
+  background-image: url("../img/pagina-patinhas-clara.png");
   background-size: cover;
   background-position: top left;
 }

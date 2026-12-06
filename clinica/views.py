@@ -46,7 +46,7 @@ def listar(request, id_tutor):
         'apenas_abertas': apenas_abertas,
     }
 
-    return render(request, 'clinica/', context)  # --> COLOCAR UMA ROTA HTML PARA A LISTAGEM DAS CLINICAS
+    return render(request, 'clinica/listar.html', context)
 
 # ===== CLINICA FAVORITA =====
 
