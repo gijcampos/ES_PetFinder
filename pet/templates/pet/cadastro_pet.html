@@ -13,6 +13,7 @@
 <body>
   <header>
     <a href="{% url 'tutor:ambiente_tutor' %}" aria-label="PetFinder - voltar ao início">
+    <a href="{% url 'core:index' %}" aria-label="PetFinder - voltar ao início">
       <img class="logo" src="{% static 'img/PetFinder-Logo.png' %}" alt="PetFinder - Coleira inteligente"
            onerror="this.style.display='none'">
     </a>
@@ -23,6 +24,7 @@
       <h1>Cadastre seu pet!</h1>
 
       <form id="form-pet" method="post">
+      <form id="form-pet" method="POST">
         {% csrf_token %}
         <div class="grade">
           <div class="nome">
@@ -50,10 +52,11 @@
           </div>
 
           <div class="coleira">
-            <label for="coleira">ID da coleira*</label>
+            <label for="id_disp_rastreamento">ID da coleira*</label>
             <div class="campo-prefixo">
               <span aria-hidden="true">#</span>
               <input id="coleira" name="id_coleira" type="text" maxlength="9" autocomplete="off" required value="{{ form.id_coleira.value|default_if_none:'' }}">
+              <input id="id_disp_rastreamento" name="id_coleira" type="text" autocomplete="off" required>
             </div>
           </div>
 
@@ -68,6 +71,7 @@
           {% for campo in form %}{% for erro in campo.errors %}{{ campo.label }}: {{ erro }} {% endfor %}{% endfor %}
           {% for erro in form.non_field_errors %}{{ erro }} {% endfor %}
         </p>
+        <p class="status" id="status" role="status">{% for campo, erros in form.errors.items %}{% for erro in erros %}{{ campo }}: {{ erro }} {% endfor %}{% endfor %}</p>
 
         <div class="rodape">
           <p class="obrigatorio">*Campos obrigatórios</p>
@@ -95,5 +99,6 @@
       if (history.length > 1) history.back();
     });
   </script>
+  <script src="{% static 'js/pet.js' %}"></script>
 </body>
 </html>
