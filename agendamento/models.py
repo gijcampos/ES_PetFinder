@@ -24,7 +24,7 @@ class Agendamento(models.Model):
     )
     class Meta:
         db_table = 'agendamento'
-        # managed = False
+        managed = False
         constraints = [
             models.UniqueConstraint(
                 fields = ['id_clinica', 'data_hora'],
