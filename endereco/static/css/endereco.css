@@ -1,0 +1,57 @@
+:root {
+      --azul: #033960; --cartao: #9a757d; --campo: #d9d9d9; --branco: #fff;
+      --verde: #2e8b1f; --vermelho: #cc0000;
+      --fonte-titulo: "Montserrat", sans-serif; --fonte-texto: "Quicksand", sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    [hidden] { display: none !important; }
+    body { min-height: 100vh; display: flex; flex-direction: column; font-family: var(--fonte-texto); background: var(--azul); color: var(--branco); }
+
+    .topo { padding: 16px 40px; background-color: var(--branco); background-image: url("../img/pagina-patinhas-clara.png"); background-size: cover; }
+    .logo { display: block; height: 130px; width: auto; }
+
+    .pagina { flex: 1; padding: 16px 22px 28px; }
+    .cartao { padding: 18px 40px 22px; background: var(--cartao); border-radius: 28px; }
+    .titulo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; margin-bottom: 14px; }
+    h1 { font: 400 clamp(2rem, 5vw, 3.4rem)/1.1 var(--fonte-titulo); }
+
+    .colunas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 48px; align-items: start; }
+    .grupo { margin-bottom: 8px; }
+    label { display: block; margin-bottom: 3px; font-size: 1.1rem; font-weight: 500; }
+    .entrada { width: 100%; height: 42px; padding: 0 14px; font: 400 1.1rem var(--fonte-titulo); color: #000; background: var(--campo); border: 3px solid transparent; border-radius: 6px; }
+    .entrada::placeholder { color: #555; }
+    .entrada:disabled { color: #000; -webkit-text-fill-color: #000; opacity: 1; }
+    .entrada.invalido { border-color: #d40000 !important; }
+    .entrada:focus-visible { outline: 3px solid var(--branco); outline-offset: 2px; }
+    .erro-campo { min-height: 1.1em; margin-top: 2px; font-size: 0.8rem; }
+
+    .acoes-vista { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; margin-top: 10px; }
+    .rodape { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; margin-top: 18px; }
+    .obrigatorio { font-size: 0.9rem; }
+    .botoes { display: flex; justify-content: center; gap: 36px; }
+    .botao { display: inline-flex; align-items: center; justify-content: center; min-width: 140px; height: 40px; padding: 0 20px; font: 500 1rem var(--fonte-titulo); color: var(--branco); text-decoration: none; border: 0; border-radius: 999px; cursor: pointer; }
+    .verde { background: var(--verde); }
+    .vermelho { background: var(--vermelho); }
+    .cinza { background: #b3b3b3; color: #222; font-weight: 400; min-width: 260px; }
+    .botao:hover { filter: brightness(0.9); }
+    .botao:disabled { opacity: .6; cursor: wait; }
+    .botao:focus-visible { outline: 3px solid var(--branco); outline-offset: 3px; }
+
+    .fundo-modal { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; padding: 16px; background: rgba(255, 120, 120, 0.45); }
+    .modal { position: relative; width: min(460px, 100%); padding: 24px 24px 28px; text-align: center; color: #000; background: var(--branco); border: 1px solid #000; border-radius: 40px; }
+    .modal h2 { font: 400 2.2rem var(--fonte-titulo); }
+    .modal p { margin-top: 6px; font: 400 1.5rem/1.2 var(--fonte-titulo); }
+    .modal.pequeno p { font-size: 1.1rem; }
+    .modal .botoes { margin-top: 12px; gap: 28px; }
+    .modal .botao { min-width: 92px; height: 38px; }
+    .modal .botao:focus-visible, .fechar:focus-visible { outline-color: var(--azul); }
+    .fechar { position: absolute; top: 8px; right: 12px; display: grid; place-items: center; width: 44px; height: 44px; font: 400 1.6rem var(--fonte-titulo); color: var(--branco); background: #b52a2a; border: 1px solid #000; border-radius: 50%; cursor: pointer; }
+
+    @media (max-width: 860px) {
+      .cartao { padding: 18px 20px 22px; }
+      .colunas { grid-template-columns: 1fr; }
+      .rodape { grid-template-columns: 1fr; justify-items: center; }
+      .obrigatorio { justify-self: start; order: 2; }
+      .botoes { flex-wrap: wrap; gap: 16px; }
+      .logo { height: 90px; }
+    }
