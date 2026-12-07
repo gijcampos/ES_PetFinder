@@ -1,0 +1,15 @@
+* [33m244aded[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mThaisSouzaSantos/issue2[m[33m, [m[1;31morigin/ThaisSouzaSantos/issue2[m[33m)[m - Criados templates para login e cadastro de usuários. - Implementados testes básicos na aplicação tutor.
+*   [33m5505fa3[m feat(tutor): cadastro de tutor funcionando no Django
+[32m|[m[33m\[m  
+[32m|[m * [33m69975d4[m[33m ([m[1;32mdev[m[33m)[m removi a pasta do front/ q veio da branch para a dev ja q n estamos mais usando ela
+[32m|[m * [33m30c22bf[m .
+[32m|[m *   [33m9ef95c2[m reosolvendo conflito v2
+[32m|[m [34m|[m[35m\[m  
+[32m|[m [34m|[m *   [33mb73932b[m Merge pull request #62 from gijcampos/eliseucamargo0/issue24
+[32m|[m [34m|[m [36m|[m[1;31m\[m  
+[32m|[m [34m|[m [36m|[m * [33m1b417d4[m[33m ([m[1;31morigin/eliseucamargo0/issue24[m[33m)[m codificando
+[32m|[m [34m|[m [36m|[m * [33m0c82794[m criando arquivos de teste de unidade sobre comportamento esperado do Padrao de Projeto observer.py
+[32m|[m [34m|[m [36m|[m * [33m1b9af55[m criando padrão de projeto
+[32m|[m [34m|[m [36m|[m[36m/[m  
+[32m|[m [34m|[m *   [33m533a2c0[m Merge pull request #61 from gijcampos/eliseucamargo0/issue24
+[32m|[m [34m|[m [1;32m|[m[1;33m\[m  

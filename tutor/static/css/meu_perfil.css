@@ -1,0 +1,75 @@
+/* Tela "Meu perfil" (telas 2.4, 2.5 e 2.6 do Figma).
+   Depende de cadastro.css (variáveis, topo, .cartao, .entrada, .botao, modal). */
+
+.pagina-perfil {
+  flex: 1;
+  width: 100%;
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 0 16px 16px;
+}
+
+.pagina-perfil h1 { padding: 4px 8px 6px; }
+
+.colunas {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.colunas .cartao { max-width: none; align-self: auto; }
+
+/* Cartão do perfil */
+.cabecalho-perfil {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 56px;
+  height: 56px;
+  font: 700 1.9rem var(--fonte-texto);
+  color: #3d6a8c;
+  background: var(--campo);
+  border-radius: 50%;
+}
+.cabecalho-perfil h2 { font: 400 2rem var(--fonte-titulo); }
+
+.entrada[readonly] { cursor: default; }
+
+.acoes-perfil { display: flex; justify-content: flex-end; margin-top: 6px; }
+
+/* Cartão de exclusão */
+.exclusao { padding-bottom: 28px; }
+.exclusao h2 { font: 400 2rem var(--fonte-titulo); }
+.exclusao p { margin: 8px 0 14px; font-weight: 700; font-size: 1.05rem; max-width: 340px; }
+.exclusao .acoes { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+
+.botao.cinza {
+  justify-content: flex-start;
+  min-width: 295px;
+  padding: 0 22px;
+  font: 400 1.1rem var(--fonte-texto);
+  color: #000;
+  background: #b3b3b3;
+}
+
+/* Modais menores (confirmação e exclusão realizada) */
+.modal.pequeno { padding: 22px 24px 24px; }
+.modal.pequeno h2 { font-size: 2.2rem; }
+.modal.pequeno p { font-size: 1.15rem; }
+.modal.pequeno p.grande { font-size: 1.9rem; }
+.modal .botoes { justify-content: center; gap: 32px; margin-top: 12px; }
+.modal .botao { min-width: 91px; height: 39px; }
+
+button.fechar { cursor: pointer; }
+
+@media (max-width: 800px) {
+  .colunas { grid-template-columns: 1fr; }
+  .botao.cinza { min-width: 0; width: 100%; }
+}

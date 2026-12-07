@@ -1,0 +1,101 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PetFinder | Lista de pets</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/style-lista-pets.css' %}">
+</head>
+<body>
+  <header>
+    <a href="{% url 'core:index' %}" aria-label="PetFinder - voltar ao início">
+      <img class="logo" src="{% static 'img/PetFinder-Logo.png' %}" alt="PetFinder - Coleira inteligente">
+    </a>
+  </header>
+
+  <main>
+    <section class="cartao">
+      <div class="titulo-linha">
+        <h1>Lista de pets cadastrados</h1>
+        <a class="adicionar" href="{% url 'pet:cadastrar_pets' %}">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+            <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+          </svg>
+          Adicionar pet
+        </a>
+      </div>
+
+      <form id="form-lista" method="POST" action="{% url 'pet:listar_pets' %}">
+        {% csrf_token %}
+        <div class="tabela-rolagem">
+          <table class="tabela">
+            <colgroup>
+              <col class="c-acoes"><col class="c-nome"><col class="c-idade"><col class="c-raca">
+              <col class="c-especie"><col class="c-coleira"><col class="c-tutor">
+            </colgroup>
+            <thead>
+              <tr>
+                <th><span class="sr-only">Ações</span></th>
+                <th scope="col">Nome do pet</th>
+                <th scope="col">Idade</th>
+                <th scope="col">Raça</th>
+                <th scope="col">Espécie</th>
+                <th scope="col">ID coleira</th>
+                <th scope="col">Tutor</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for pet in pets %}
+              <tr>
+                <td class="acoes">
+                  <a class="icone" href="{% url 'pet:editar_pets' pet.id_coleira %}" aria-label="Editar {{ pet.nome }}">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5M18.4 3.6a1.8 1.8 0 0 1 2.5 2.5L12 15l-3.5 1 1-3.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </a>
+                  <button class="icone excluir" type="submit" formaction="{% url 'pet:excluir_pets' pet.id_coleira %}" formnovalidate
+                          data-nome="{{ pet.nome }}" aria-label="Excluir {{ pet.nome }}">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </button>
+                </td>
+                <td>{{ pet.nome }}</td>
+                <td>{% if pet.idade is not None %}{{ pet.idade }} ano{{ pet.idade|pluralize }}{% else %}-{% endif %}</td>
+                <td>{{ pet.raca|default:"-" }}</td>
+                <td>{{ pet.especie|default:"-" }}</td>
+                <td>#{{ pet.id_coleira }}</td>
+                <td>{% for vinculo in pet.pettutor_set.all %}{{ vinculo.id_tutor.id_tutor.nome }}{% if not forloop.last %}, {% endif %}{% empty %}-{% endfor %}</td>
+              </tr>
+              {% empty %}
+              <tr class="vazio">
+                <td colspan="7">Nenhum pet cadastrado. Clique em Adicionar pet.</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="rodape">
+          <div class="acoes-pagina">
+            <a class="voltar" href="{% url 'core:index' %}">Voltar</a>
+            <button type="submit" class="salvar">Salvar</button>
+          </div>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <!-- Confirmação antes de excluir (sem JavaScript, o botão da lixeira envia direto) -->
+  <dialog class="popup" id="popup-excluir" aria-labelledby="popup-titulo">
+    <h2 id="popup-titulo">Excluir pet?</h2>
+    <p id="popup-texto"></p>
+    <div class="popup-botoes">
+      <button type="button" class="cancelar" id="popup-cancelar">Cancelar</button>
+      <button type="button" class="confirmar" id="popup-confirmar">Excluir</button>
+    </div>
+  </dialog>
+
+  <script src="{% static 'js/lista_pets.js' %}"></script>
+</body>
+</html>

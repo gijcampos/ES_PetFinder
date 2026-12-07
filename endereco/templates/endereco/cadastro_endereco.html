@@ -1,0 +1,99 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PetFinder | Cadastro de endereço</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/endereco.css' %}">
+
+</head>
+<body>
+  <header class="topo">
+    <img class="logo" src="{% static 'img/PetFinder-Logo.png' %}" alt="PetFinder - Coleira inteligente" onerror="this.style.display='none'">
+  </header>
+
+  <main class="pagina">
+    <section class="cartao" aria-labelledby="titulo">
+      <div class="titulo">
+        <h1 id="titulo">CADASTRO DE ENDEREÇO</h1>
+        <a class="botao cinza" id="voltar" href="{% url 'tutor:ambiente_tutor' %}">voltar para meu ambiente</a>
+      </div>
+
+      <form id="form-endereco" method="post" action="{% url 'cadastrar' %}" novalidate>
+        {% csrf_token %}
+        <div class="colunas">
+          <div>
+            <div class="grupo">
+              <label for="cep">CEP*</label>
+              <input class="entrada" id="cep" name="cep" inputmode="numeric" maxlength="9" placeholder="00000-000" autocomplete="postal-code" aria-required="true" aria-describedby="erro-cep">
+              <p class="erro-campo" id="erro-cep" role="alert"></p>
+            </div>
+            <div class="grupo">
+              <label for="rua">Rua | Logradouro*</label>
+              <input class="entrada" id="rua" name="logradouro" autocomplete="address-line1" aria-required="true" aria-describedby="erro-rua">
+              <p class="erro-campo" id="erro-rua" role="alert"></p>
+            </div>
+            <div class="grupo">
+              <label for="numero">Número*</label>
+              <input class="entrada" id="numero" name="numero" maxlength="10" aria-required="true" aria-describedby="erro-numero">
+              <p class="erro-campo" id="erro-numero" role="alert"></p>
+            </div>
+            <div class="grupo">
+              <label for="bairro">Bairro*</label>
+              <input class="entrada" id="bairro" name="bairro" aria-required="true" aria-describedby="erro-bairro">
+              <p class="erro-campo" id="erro-bairro" role="alert"></p>
+            </div>
+          </div>
+
+          <div>
+            <div class="grupo">
+              <label for="cidade">Cidade*</label>
+              <input class="entrada" id="cidade" name="cidade" autocomplete="address-level2" aria-required="true" aria-describedby="erro-cidade">
+              <p class="erro-campo" id="erro-cidade" role="alert"></p>
+            </div>
+            <div class="grupo">
+              <label for="estado">Estado*</label>
+              <input class="entrada" id="estado" name="estado" list="lista-estados" autocomplete="address-level1" aria-required="true" aria-describedby="erro-estado">
+              <datalist id="lista-estados"></datalist>
+              <p class="erro-campo" id="erro-estado" role="alert"></p>
+            </div>
+            <!-- Aparece quando já existe endereço cadastrado (Figma 4.3) -->
+            <div class="acoes-vista" id="acoes-vista" hidden>
+              <button class="botao verde" type="button" id="btn-editar">Editar endereço</button>
+              <button class="botao vermelho" type="button" id="btn-excluir">Excluir endereço</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="rodape">
+          <p class="obrigatorio">*Campos obrigatórios</p>
+          <div class="botoes" id="acoes-form">
+            <button class="botao vermelho" type="button" id="btn-cancelar">Cancelar</button>
+            <button class="botao verde" type="submit" id="btn-salvar">Salvar</button>
+          </div>
+          <span></span>
+        </div>
+      </form>
+
+      {% if endereco %}
+      <!-- Enviado pelo botão "Excluir endereço" depois da confirmação -->
+      <form id="form-excluir" method="post" action="{% url 'excluir' endereco.pk %}" hidden>
+        {% csrf_token %}
+      </form>
+      {% endif %}
+    </section>
+  </main>
+
+  {{ endereco_tela|json_script:"endereco-salvo" }}
+  {{ enviado|json_script:"endereco-enviado" }}
+  {{ erros|json_script:"erros-servidor" }}
+  <script id="mensagens" type="application/json">[{% for m in messages %}{"tipo": "{{ m.tags|escapejs }}", "texto": "{{ m|escapejs }}"}{% if not forloop.last %},{% endif %}{% endfor %}]</script>
+
+  <script src="{% static 'js/endereco.js' %}"></script>
+
+</body>
+</html>
