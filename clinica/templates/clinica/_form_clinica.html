@@ -1,0 +1,26 @@
+{# Campos do ClinicaForm, compartilhados entre cadastro_clinica.html e editar_clinica.html #}
+{% csrf_token %}
+{% if form.non_field_errors %}
+  <div class="erros">{{ form.non_field_errors }}</div>
+{% endif %}
+
+{% for campo in form.campos_principais %}
+  <div class="campo{% if campo.field.widget.input_type == 'checkbox' %} campo-check{% endif %}">
+    <label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+    {{ campo }}
+    {% if campo.errors %}<div class="erros">{{ campo.errors }}</div>{% endif %}
+  </div>
+{% endfor %}
+
+<fieldset class="horarios">
+  <legend>Horário de funcionamento</legend>
+  <p class="dica">Deixe em branco os dias em que a clínica fecha. Para atendimento 24 horas, use 00:00 em "abre" e em "fecha".</p>
+  {% for dia, abre, fecha in form.campos_horario %}
+    <div class="linha-dia">
+      <span class="nome-dia">{{ dia }}</span>
+      <label for="{{ abre.id_for_label }}">Abre</label>{{ abre }}
+      <label for="{{ fecha.id_for_label }}">Fecha</label>{{ fecha }}
+    </div>
+    {% if abre.errors or fecha.errors %}<div class="erros">{{ abre.errors }}{{ fecha.errors }}</div>{% endif %}
+  {% endfor %}
+</fieldset>
