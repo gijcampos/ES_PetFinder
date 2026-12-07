@@ -1,21 +1,38 @@
 from datetime import datetime
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
+from django.utils import timezone
 
 from .models import Agendamento
 from tutor.models import Tutor
 from pet.models import Pet
 from clinica.models import Clinica
+from pet.models import PetTutor
 
 def criar_agendamento(request):
+    # Só o tutor logado agenda (id salvo na sessão pelo login)
+    id_usuario = request.session.get('id_usuario')
+    if not id_usuario:
+        return redirect('tutor:login')
+
     # Se o usuário acessou a página apenas para visualizar o formulário (GET)
     if request.method == 'GET':
-        # Você pode mandar dados do banco para preencher as opções (os <select>) no HTML
+        vinculos = PetTutor.objects.filter(id_tutor_id=id_usuario).select_related('id_coleira')
+        # Horários já reservados, por clínica, para a grade marcar como "Ocupado"
+        ocupados = {}
+        for id_clinica, data_hora in Agendamento.objects.filter(
+            data_hora__gte=timezone.now()
+        ).values_list('id_clinica_id', 'data_hora'):
+            ocupados.setdefault(str(id_clinica), []).append(
+                timezone.localtime(data_hora).strftime('%Y-%m-%dT%H:%M')
+            )
         contexto = {
             'clinicas': Clinica.objects.all(),
-            'pets': Pet.objects.all(), # Idealmente, filtrar apenas os pets do tutor logado
+            'pets': [v.id_coleira for v in vinculos],  # só os pets do tutor logado
+            'id_tutor': id_usuario,
+            'ocupados': ocupados,
         }
-        return render(request, 'agendamentos/novo_agendamento.html', contexto) # --> COLOCAR ROTA HTML PARA CRIAR NOVO AGENDAMENTO
+        return render(request, 'agendamento/agendamento.html', contexto)
 
     # Se o usuário clicou no botão "Confirmar agendamento" do formulário (POST)
     elif request.method == 'POST':
@@ -67,7 +84,7 @@ def criar_agendamento(request):
             # Mensagem de sucesso e redirecionamento para alguma pagina após o sucesso
             messages.success(request, 'Agendamento confirmado com sucesso!')
 
-            return redirect('home') # --> COLOCAR ROTA HTML PARA MENSAGEM DE SUCESSO OU QUALLQUER OUTRA ROTA
+            return redirect('core:index')
 
         except Exception as e:
             messages.error(request, f'Erro ao processar: {str(e)}')
@@ -82,4 +99,4 @@ def cancelar_agendamento(request, id_agendamento):
         
         messages.success(request, 'Agendamento cancelado com sucesso.')
 
-        return redirect('meus_agendamentos') # --> COLOCAR ROTA HTML PARA LISTAGEM DE AGENDAMENTOS
+        return redirect('core:index')

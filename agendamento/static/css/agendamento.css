@@ -1,0 +1,182 @@
+/* PetFinder - tela de novo agendamento */
+:root {
+  --azul-escuro: #073b60;
+  --rosa-painel: #a77f89;
+  --verde: #278b19;
+  --vermelho: #c90000;
+  --cinza-disponivel: #dedede;
+  --cinza-ocupado: #b8b8b8;
+  --vermelho-bloqueado: #92363a;
+
+  --imagem-patinhas: url("/static/core/img/pagina-patinhas-clara.png");
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--azul-escuro);
+  color: #fff;
+  font-family: "Montserrat", Arial, sans-serif;
+}
+.topo {
+  padding: 16px 40px;
+  background-color: #fff;
+  background-image: var(--imagem-patinhas);
+  background-size: cover;
+}
+
+.logo {
+  display: block;
+  height: 130px;
+  width: auto;
+}
+
+.logo-placeholder {
+  width: 110px; height: 78px; border: 2px dashed var(--rosa-painel);
+  border-radius: 8px; color: var(--azul-escuro); font-size: 11px;
+  font-weight: 700; display: grid; place-items: center; text-align: center;
+}
+.pagina { padding: 25px 2.4% 48px; }
+h1 {
+  margin: 0 0 14px; text-align: center;
+  font-size: clamp(28px, 4vw, 48px); font-weight: 400; letter-spacing: 1px;
+}
+.conteudo {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 21px;
+  max-width: 1500px; margin: 0 auto;
+}
+.painel {
+  min-width: 0; min-height: 493px; padding: 29px 36px 18px;
+  border-radius: 21px; background: var(--rosa-painel);
+}
+.painel h2 { margin: 0 0 14px; font-size: clamp(23px, 2.5vw, 32px); line-height: 1.2; }
+.campo label, .campo-tipo legend {
+  display: block; margin: 0 0 7px; color: #f1e7e9; font-size: 20px; font-weight: 700;
+}
+.campo-pet select {
+  width: 100%; height: 54px; padding: 0 15px; border: 0; border-radius: 11px;
+  background: #fff; color: #444; font: inherit; font-size: 20px; font-weight: 700;
+}
+.campo-tipo { margin: 41px 0 31px; padding: 0; border: 0; }
+.campo-tipo legend { padding: 0; }
+.opcoes-tipo { display: flex; flex-wrap: wrap; gap: 12px; }
+.tipo-btn {
+  min-width: 128px; min-height: 54px; padding: 10px 16px; border: 0;
+  border-radius: 11px; background: #fff; color: #414141;
+  font: inherit; font-size: 20px; font-weight: 700; cursor: pointer;
+}
+.tipo-btn.selecionado { background: var(--verde); color: #fff; }
+.campo-data { margin-top: 0; }
+.seletor-data {
+  display: grid; grid-template-columns: 54px minmax(0, 1fr) 54px;
+  gap: 13px; align-items: center; padding: 0 3px;
+}
+.navegar-data, .data-atual { height: 54px; border: 0; border-radius: 11px; background: #fff; color: #444; }
+.navegar-data { font-size: 30px; font-weight: 700; cursor: pointer; }
+.data-atual {
+  display: flex; align-items: center; justify-content: center; gap: 12px;
+  padding: 0 8px; font-size: 16px; text-align: center;
+}
+.observacao { margin: 17px 3px 0; font-size: 13px; line-height: 1.35; }
+.painel-horarios { display: flex; flex-direction: column; }
+.painel-horarios h2 { margin: 0 0 33px; }
+.grade-horarios { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 13px 8px; }
+.horario {
+  min-height: 56px; border: 0; border-radius: 11px;
+  background: var(--cinza-disponivel); color: #111; font: inherit; font-size: 23px; cursor: pointer;
+}
+.horario.ocupado { background: var(--cinza-ocupado); cursor: not-allowed; }
+.horario.bloqueado { background: var(--vermelho-bloqueado); color: #111; cursor: not-allowed; }
+.horario.selecionado { outline: 4px solid var(--verde); outline-offset: -4px; font-weight: 700; }
+.horario:disabled { opacity: 1; }
+.legenda {
+  display: flex; flex-wrap: wrap; justify-content: space-around;
+  gap: 12px; margin: 27px 0 25px; font-size: 15px;
+}
+.legenda span { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+.cor { width: 34px; height: 34px; border-radius: 11px; display: inline-block; flex: 0 0 auto; }
+.cor.disponivel { background: var(--cinza-disponivel); }
+.cor.ocupado { background: var(--cinza-ocupado); }
+.cor.bloqueado { background: var(--vermelho-bloqueado); }
+
+.acoes {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 19px;
+  margin-top: auto;
+  padding-top: 20px;
+}
+
+.acoes button,
+.acoes a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 140px;
+  min-height: 45px;
+  padding: 7px 25px;
+  border: 0;
+  border-radius: 24px;
+  color: #fff;
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.btn-cancelar {
+  background: var(--vermelho);
+}
+
+.btn-confirmar {
+  background: var(--verde);
+}
+
+.acoes button:hover,
+.acoes a:hover {
+  filter: brightness(0.9);
+}
+
+button:focus-visible, select:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+@media (max-width: 900px) {
+  .conteudo { grid-template-columns: 1fr; max-width: 680px; }
+  .painel { min-height: auto; }
+  .painel-horarios { min-height: 430px; }
+}
+@media (max-width: 520px) {
+  .topo { height: 85px; }
+  .logo {
+  height: 90px;
+  width: auto;
+}
+  .pagina { padding: 22px 12px 30px; }
+  .painel { padding: 23px 18px; border-radius: 17px; }
+  .grade-horarios { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .horario { font-size: 20px; }
+  .seletor-data { grid-template-columns: 43px minmax(0, 1fr) 43px; gap: 7px; }
+  .data-atual { font-size: 13px; gap: 5px; }
+  .legenda { justify-content: flex-start; font-size: 13px; }
+.acoes {
+  flex-direction: column;
+  gap: 10px;
+}
+
+.acoes button,
+.acoes a {
+  width: 100%;
+}
+}
+
+/* Mensagens do Django (erro, aviso e sucesso) */
+.mensagens { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 8px; }
+.mensagens li { padding: 10px 16px; border-radius: 10px; font-weight: 600; background: #fff; color: #111; }
+.mensagens li.error { background: #fde2e2; color: #8a0000; }
+.mensagens li.warning { background: #fff3cd; color: #6b4e00; }
+.mensagens li.success { background: #dff3df; color: #14551a; }
+.campo select { width: 100%; }
+.sem-pets { margin: 0 0 12px; font-size: .95rem; }
+.sem-pets a { color: #fff; font-weight: 700; }
