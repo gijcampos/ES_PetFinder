@@ -12,7 +12,7 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 
 from pathlib import Path
 from dotenv import load_dotenv
-import os
+import os, sys
 
 load_dotenv() # Carrega as variaveis do .env para o sistema
 
@@ -50,6 +50,7 @@ INSTALLED_APPS = [
     'notificacao',
     'clinica',
     'agendamento',
+    'core'
 ]
 
 MIDDLEWARE = [
@@ -100,6 +101,23 @@ DATABASES = {
     }
 }
 
+if 'test' in sys.argv:
+    DATABASES['default'] = {
+        'ENGINE': 'django.db.backends.sqlite3',
+        'NAME': ':memory:',
+    }
+    TEST_RUNNER = 'setup.test_runner.ManagedModelTestRunner'
+    MIGRATION_MODULES = {
+        'tutor': None,
+        'pet': None,
+        'notificacao': None,
+        'endereco': None,
+        'emergencia': None,
+        'clinica': None,
+        'agendamento': None,
+        'core': None,
+    }
+
 
 # Password validation
 # https://docs.djangoproject.com/en/6.1/ref/settings/#auth-password-validators
@@ -146,3 +164,8 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
+
+LOGIN_URL = "/tutor/login/"
+LOGIN_REDIRECT_URL = "/"
+
+TEST_RUNNER = 'setup.test_runner.ManagedModelTestRunner'

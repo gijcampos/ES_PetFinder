@@ -9,13 +9,14 @@ class EndForm(forms.ModelForm):
     class Meta:
         model = Endereco
         fields = [
-            'CEP',
-            'rua',
+            'cep',
             'logradouro',
             'numero',
             'bairro',
             'cidade',
-            'estado'
+            'estado',
+            'latitude',
+            'longitude',
         ]
 
 # Função de Verificação de Endereço Inválido
