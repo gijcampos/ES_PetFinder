@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 711 523" width="711" height="523" font-family="Arial, Helvetica, sans-serif">
+  <!-- Mapa FICTÍCIO e ilustrativo de Campo Mourão - PR. Ruas, bairros e posições não correspondem à cidade real. -->
+  <defs>
+    <pattern id="quadras" width="44" height="44" patternUnits="userSpaceOnUse">
+      <rect width="44" height="44" fill="#e4e0d8"/>
+      <rect x="4" y="4" width="36" height="36" rx="3" fill="#f5f2ec"/>
+    </pattern>
+    <pattern id="lavoura" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(30)">
+      <rect width="16" height="16" fill="#dfe9cf"/>
+      <rect width="16" height="3" fill="#d3e0bf"/>
+    </pattern>
+  </defs>
+
+  <!-- Zona rural ao redor -->
+  <rect width="711" height="523" fill="url(#lavoura)"/>
+
+  <!-- Área urbana (quadras) -->
+  <path d="M62,42 L560,30 L682,118 L692,420 L566,500 L118,506 L30,382 L40,152 Z" fill="url(#quadras)" stroke="#cfc9bd" stroke-width="2"/>
+
+  <!-- Áreas verdes -->
+  <ellipse cx="600" cy="150" rx="80" ry="54" fill="#bfdca8"/>
+  <rect x="58" y="282" width="78" height="58" rx="10" fill="#bfdca8"/>
+  <circle cx="398" cy="226" r="18" fill="#bfdca8"/>
+
+  <!-- Rio -->
+  <path d="M0,58 C90,88 120,168 200,190 S262,330 232,400 S182,500 262,523" fill="none" stroke="#8ec5e8" stroke-width="12" stroke-linecap="round"/>
+
+  <!-- Lago -->
+  <ellipse cx="602" cy="152" rx="50" ry="28" fill="#8ec5e8"/>
+
+  <!-- Avenida secundária -->
+  <path d="M44,130 L672,130" stroke="#c9c2b4" stroke-width="10"/>
+  <path d="M44,130 L672,130" stroke="#ffffff" stroke-width="7"/>
+  <path d="M120,388 L680,388" stroke="#c9c2b4" stroke-width="10"/>
+  <path d="M120,388 L680,388" stroke="#ffffff" stroke-width="7"/>
+
+  <!-- Avenidas principais -->
+  <path d="M20,262 L695,262" stroke="#ddb54a" stroke-width="13"/>
+  <path d="M20,262 L695,262" stroke="#f7d774" stroke-width="10"/>
+  <path d="M352,8 L352,515" stroke="#ddb54a" stroke-width="13"/>
+  <path d="M352,8 L352,515" stroke="#f7d774" stroke-width="10"/>
+
+  <!-- Rodovia -->
+  <path d="M0,470 C200,430 450,380 711,200" fill="none" stroke="#d98f3a" stroke-width="15"/>
+  <path d="M0,470 C200,430 450,380 711,200" fill="none" stroke="#f3b562" stroke-width="11"/>
+
+  <!-- Nomes de ruas -->
+  <g font-size="10" fill="#6b5a2a">
+    <text x="470" y="265.5">Av. das Araucárias</text>
+    <text x="70" y="265.5">Av. das Araucárias</text>
+    <text transform="translate(355.5 470) rotate(-90)">Av. dos Pioneiros</text>
+    <text transform="translate(355.5 110) rotate(-90)">Av. dos Pioneiros</text>
+  </g>
+  <g font-size="9.5" fill="#666">
+    <text x="230" y="133.5">Av. Ipê Amarelo</text>
+    <text x="470" y="391.5">Rua das Hortênsias</text>
+  </g>
+
+  <!-- Placa da rodovia -->
+  <g transform="translate(640 232)">
+    <rect x="-24" y="-10" width="48" height="20" rx="5" fill="#2e6b3a" stroke="#fff" stroke-width="2"/>
+    <text y="4" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">BR-487</text>
+  </g>
+
+  <!-- Rio e lago -->
+  <text transform="translate(118 150) rotate(48)" font-size="11" font-style="italic" fill="#3a7fb0">Rio do Campo</text>
+  <text x="602" y="155" text-anchor="middle" font-size="9.5" font-style="italic" fill="#2f6f9c">Parque do Lago</text>
+  <text x="97" y="315" text-anchor="middle" font-size="9" fill="#4d7a35">Bosque</text>
+  <text x="97" y="326" text-anchor="middle" font-size="9" fill="#4d7a35">Municipal</text>
+
+  <!-- Bairros -->
+  <g font-size="11" font-weight="700" fill="#8a8578" letter-spacing="1.5" text-anchor="middle"
+     stroke="#f5f2ec" stroke-width="3" paint-order="stroke">
+    <text x="440" y="212">CENTRO</text>
+    <text x="190" y="88">JARDIM PRIMAVERA</text>
+    <text x="602" y="226">JD. UNIVERSITÁRIO</text>
+    <text x="590" y="430">PARQUE INDUSTRIAL</text>
+    <text x="150" y="470">VILA ESPERANÇA</text>
+    <text x="440" y="480">JARDIM DAS FLORES</text>
+  </g>
+
+  <!-- Título -->
+  <g transform="translate(12 12)">
+    <rect width="196" height="42" rx="8" fill="#ffffff" fill-opacity="0.92" stroke="#033960" stroke-width="1.5"/>
+    <text x="12" y="18" font-size="13" font-weight="700" fill="#033960">Campo Mourão - PR</text>
+    <text x="12" y="33" font-size="9.5" fill="#555">Mapa fictício, apenas ilustrativo</text>
+  </g>
+
+  <!-- Rosa dos ventos -->
+  <g transform="translate(680 40)">
+    <circle r="16" fill="#ffffff" fill-opacity="0.92" stroke="#033960" stroke-width="1.5"/>
+    <path d="M0,-12 L5,2 L0,0 L-5,2 Z" fill="#d00000"/>
+    <path d="M0,12 L5,2 L0,0 L-5,2 Z" fill="#033960"/>
+    <text y="-19" text-anchor="middle" font-size="9" font-weight="700" fill="#033960">N</text>
+  </g>
+
+  <!-- Escala (711 px = 5 km, logo 500 m ≈ 71 px) -->
+  <g transform="translate(608 500)">
+    <rect x="-6" y="-16" width="86" height="24" rx="5" fill="#ffffff" fill-opacity="0.92"/>
+    <path d="M0,0 L71,0 M0,-4 L0,4 M71,-4 L71,4" stroke="#033960" stroke-width="2"/>
+    <text x="35.5" y="-5" text-anchor="middle" font-size="9" fill="#033960">500 m</text>
+  </g>
+</svg>
