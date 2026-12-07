@@ -26,5 +26,4 @@ urlpatterns = [
     path('emergencia/', include('emergencia.urls')),
     path('clinica/', include('clinica.urls')),
     path('agendamento/', include('agendamento.urls')),
-    path('notificacao/', include('notificacao.urls')),
 ]
