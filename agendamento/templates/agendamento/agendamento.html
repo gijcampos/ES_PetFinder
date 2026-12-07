@@ -1,3 +1,4 @@
+
 {% load static %}
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -5,6 +6,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Novo agendamento | PetFinder</title>
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'css/agendamento.css' %}">
@@ -21,7 +23,9 @@
 
     {% if messages %}
     <ul class="mensagens" role="status">
-      {% for m in messages %}<li class="{{ m.tags }}">{{ m }}</li>{% endfor %}
+      {% for m in messages %}
+      <li class="{{ m.tags }}">{{ m }}</li>
+      {% endfor %}
     </ul>
     {% endif %}
 
@@ -37,6 +41,7 @@
 
           <div class="campo campo-pet">
             <label for="pet">Pet</label>
+
             {% if pets %}
             <select id="pet" name="id_coleira" required>
               {% for pet in pets %}
@@ -44,13 +49,17 @@
               {% endfor %}
             </select>
             {% else %}
-            <p class="sem-pets">Você ainda não tem pets cadastrados. <a href="{% url 'pet:cadastrar_pets' %}">Cadastrar pet</a></p>
+            <p class="sem-pets">
+              Você ainda não tem pets cadastrados.
+              <a href="{% url 'pet:cadastrar_pets' %}">Cadastrar pet</a>
+            </p>
             <select id="pet" name="id_coleira" required disabled></select>
             {% endif %}
           </div>
 
           <div class="campo campo-pet">
             <label for="clinica">Clínica</label>
+
             {% if clinicas %}
             <select id="clinica" name="id_clinica" required>
               {% for c in clinicas %}
@@ -58,7 +67,10 @@
               {% endfor %}
             </select>
             {% else %}
-            <p class="sem-pets">Nenhuma clínica cadastrada. <a href="{% url 'clinica:cadastrar_clinica' id_tutor %}">Cadastrar clínica</a></p>
+            <p class="sem-pets">
+              Nenhuma clínica cadastrada.
+              <a href="{% url 'clinica:cadastrar_clinica' id_tutor %}">Cadastrar clínica</a>
+            </p>
             <select id="clinica" name="id_clinica" required disabled></select>
             {% endif %}
           </div>
@@ -76,16 +88,23 @@
             <label>Data</label>
             <div class="seletor-data">
               <button class="navegar-data" id="dia-anterior" type="button" aria-label="Dia anterior">&lt;</button>
-              <div class="data-atual"><span aria-hidden="true">🗓️</span><strong id="data-formatada"></strong></div>
+              <div class="data-atual">
+                <span aria-hidden="true">🗓</span>
+                <strong id="data-formatada"></strong>
+              </div>
               <button class="navegar-data" id="proximo-dia" type="button" aria-label="Próximo dia">&gt;</button>
             </div>
           </div>
 
-          <p class="observacao">Segunda a sexta: 08:00 às 18:00 · Sábado: 08:00 às 12:00 · Domingo fechado. Horários fora do funcionamento ficam bloqueados.</p>
+          <p class="observacao">
+            Segunda a sexta: 08:00 às 18:00 · Sábado: 08:00 às 12:00 · Domingo fechado.
+            Horários fora do funcionamento ficam bloqueados.
+          </p>
         </article>
 
         <article class="painel painel-horarios">
           <h2 id="titulo-horarios">Horários</h2>
+
           <div class="grade-horarios" id="grade-horarios" aria-label="Horários disponíveis"></div>
 
           <div class="legenda">
@@ -104,6 +123,7 @@
   </main>
 
   {{ ocupados|json_script:"agendamentos-ocupados" }}
+
   <script src="{% static 'js/agendamento.js' %}"></script>
 </body>
 </html>
