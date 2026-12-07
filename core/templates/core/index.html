@@ -18,7 +18,7 @@
   <main class="pagina">
     <div class="barra">
       <h1 id="saudacao">Olá, {{ usuario.nome }}!</h1>
-      <a class="botao vermelho" href="{% url 'tutor:login' %}">Sair</a>
+      <a class="botao vermelho" href="{% url 'tutor:sair' %}">Sair</a>
     </div>
 
     <div class="grade">
@@ -29,7 +29,7 @@
       </section>
 
       <nav class="atalhos" aria-label="Atalhos da conta">
-        <a class="atalho" href="#">
+        <a class="atalho" href="{% url 'tutor:editar_perfil' usuario.id_usuario %}">
           <strong>Meu perfil</strong><span>Editar seus dados</span>
         </a>
         <a class="atalho" href="{% url 'pet:listar_pets' %}">
@@ -47,10 +47,11 @@
         <a class="atalho" href="{% url 'criar_agendamento' %}">
           <strong>Agendamentos</strong><span>Consultas e atendimentos</span>
         </a>
-        <div class="atalho breve" aria-disabled="true">
-          <strong>Histórico de localização</strong><span>O trajeto diário do seu pet</span><em class="selo">Em breve</em>
-        </div>
-        <a class="atalho" href="#">
+        <a class="atalho" href="{% url 'core:mapa' %}">
+          <strong>Histórico de localização</strong><span>O trajeto diário do seu pet</span>
+        </a>
+        {% url 'tutor:listar_tutores' as url_tutores %}
+        <a class="atalho" href="{{ url_tutores|default:'#' }}">
           <strong>Lista de tutores</strong><span>Tutores cadastrados</span>
         </a>
       </nav>
