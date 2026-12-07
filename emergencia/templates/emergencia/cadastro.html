@@ -12,7 +12,7 @@
 </head>
 <body>
   <header>
-    <a href="{% url 'tutor:login' %}" aria-label="PetFinder - voltar ao início">
+    <a href="{% url 'core:index' %}" aria-label="PetFinder - voltar ao início">
       <img class="logo" src="{% static 'img/PetFinder-Logo.png' %}" alt="PetFinder - Coleira inteligente">
     </a>
   </header>
@@ -66,10 +66,10 @@
             <legend>Contato de emergência principal?*</legend>
             <div class="opcoes">
               <label class="opcao">
-                <input type="radio" name="principal" value="sim" required> Sim
+                <input type="radio" name="principal" value="sim" required{% if form.principal.value == 'sim' %} checked{% endif %}> Sim
               </label>
               <label class="opcao">
-                <input type="radio" name="principal" value="nao"> Não
+                <input type="radio" name="principal" value="nao"{% if form.principal.value != 'sim' %} checked{% endif %}> Não
               </label>
             </div>
           </fieldset>

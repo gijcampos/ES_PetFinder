@@ -36,14 +36,7 @@ def criar_monitor_padrao() -> Subject:
     return monitor
 
 
-def processar_monitoramento_pet(
-    pet,
-    tutor,
-    endereco_tutor_lat,
-    endereco_tutor_lon,
-    monitor: Subject = None,
-    agora=None,
-):
+def processar_monitoramento_pet(pet, tutor, endereco_tutor_lat, endereco_tutor_lon, monitor: Subject = None):
     """
     Função principal que gerencia todas as regras da Issue #7:
     - Saída de raio (> 10m)
@@ -53,7 +46,7 @@ def processar_monitoramento_pet(
     if monitor is None:
         monitor = criar_monitor_padrao()
 
-    agora = agora or timezone.now()
+    agora = timezone.now()
 
     # Pega o histórico mais recente do pet
     historico_recente = HistoricoLocalizacao.objects.filter(id_coleira=pet).order_by('-data_hora').first()
@@ -109,38 +102,3 @@ def processar_monitoramento_pet(
     # CASO B: PET RETORNOU PARA O RAIO SEGURO (<= 10 metros)
     elif distancia <= 10 and estava_fora:
         monitor.notificar("RETORNO_RAIO", dados_evento)
-
-
-# ===== CONSULTA E LEITURA DE NOTIFICAÇÕES =====
-
-def listar_notificacoes_usuario(id_usuario, apenas_nao_lidas: bool = False):
-    """Lista as notificações de um usuário da mais recente para a mais antiga."""
-    qs = (
-        Notificacao.objects.filter(id_usuario_id=id_usuario)
-        .select_related('id_coleira', 'id_tutor_origem__id_tutor')
-        .order_by('-data_hora', '-id_notificacao')
-    )
-    if apenas_nao_lidas:
-        qs = qs.filter(lida=False)
-    return qs
-
-
-def contar_notificacoes_nao_lidas(id_usuario) -> int:
-    return Notificacao.objects.filter(id_usuario_id=id_usuario, lida=False).count()
-
-
-def marcar_notificacao_como_lida(id_notificacao, id_usuario) -> bool:
-    """Marca uma notificação como lida apenas se pertencer ao usuário informado."""
-    atualizadas = Notificacao.objects.filter(
-        pk=id_notificacao,
-        id_usuario_id=id_usuario,
-    ).update(lida=True)
-    return atualizadas > 0
-
-
-def marcar_todas_como_lidas(id_usuario) -> int:
-    """Marca todas as notificações não lidas do usuário como lidas."""
-    return Notificacao.objects.filter(
-        id_usuario_id=id_usuario,
-        lida=False,
-    ).update(lida=True)

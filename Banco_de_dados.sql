@@ -35,6 +35,7 @@ CREATE TABLE contato_emergencia (
   id_contato INT NOT NULL,
   id_tutor   INT NOT NULL,
   parentesco ENUM('Pai','Mãe','Filho(a)','Amigo(a)','Cônjuge','Outros') NOT NULL,
+  principal  BOOLEAN NOT NULL DEFAULT FALSE,
   PRIMARY KEY (id_contato, id_tutor),
   FOREIGN KEY (id_contato) REFERENCES usuario(id_usuario) ON DELETE CASCADE,
   FOREIGN KEY (id_tutor)   REFERENCES tutor(id_tutor)     ON DELETE CASCADE
