@@ -98,7 +98,7 @@
         <a class="atalho" href="{% url 'listar_emergencia' usuario.id_usuario %}">
           <strong>Contatos de emergência</strong><span>Quem avisamos se você não puder</span>
         </a>
-        <a class="atalho" href="{% url 'listar_clinicas' usuario.id_usuario %}">
+        <a class="atalho" href="{% url 'clinica:listar_clinicas' usuario.id_usuario %}">
           <strong>Clínica veterinária</strong><span>Sua clínica de preferência</span>
         </a>
         <a class="atalho" href="{% url 'criar_agendamento' %}">

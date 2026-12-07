@@ -26,7 +26,7 @@
 
 <main>
   <!-- FORMULÁRIO -->
-  <form class="cartao" id="form" method="post" action="{% url 'cadastrar_clinica' tutor.pk %}" novalidate autocomplete="off">
+  <form class="cartao" id="form" method="post" action="{% url 'clinica:cadastrar_clinica' tutor.pk %}" novalidate autocomplete="off">
     {% csrf_token %}
     <h2>Dados da clínica</h2>
 
@@ -86,7 +86,7 @@
     <div class="rodape">
       <p class="obrigatorio">* Campos obrigatórios</p>
       <div class="acoes">
-        <button type="button" class="cancelar" id="cancel" data-url="{% url 'listar_clinicas' tutor.pk %}">Cancelar</button>
+        <button type="button" class="cancelar" id="cancel" data-url="{% url 'clinica:listar_clinicas' tutor.pk %}">Cancelar</button>
         <button type="submit" class="salvar">Salvar</button>
       </div>
     </div>

@@ -12,7 +12,7 @@
 </head>
 <body>
   <header>
-    <a href="#" aria-label="PetFinder - voltar ao início">
+    <a href="{% url 'tutor:login' %}" aria-label="PetFinder - voltar ao início">
       <img class="logo" src="{% static 'clinica/img/PetFinder-Logo.png' %}" alt="PetFinder - Coleira inteligente">
     </a>
   </header>
@@ -30,7 +30,7 @@
         </form>
         <div id="mapa" class="mapa" aria-label="Mapa das clínicas veterinárias">
           <div id="palco" class="palco">
-            <img class="mapa-img" src="{% static 'clinica/img/mapa-simulado.png' %}" alt="" draggable="false">
+            <img class="mapa-img" src="{% static 'clinica/img/mapa-campo-mourao.svg' %}" alt="Mapa fictício de Campo Mourão - PR" draggable="false">
           </div>
         </div>
       </div>
@@ -39,7 +39,6 @@
     </section>
   </main>
 
-  <script src="{% static 'clinica/js/mapa_clínicas.js' %}"></script>
-
+  <script src="{% static 'clinica/js/mapa_clinica.js' %}"></script>
 </body>
 </html>
