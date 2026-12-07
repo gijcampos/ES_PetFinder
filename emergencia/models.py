@@ -15,6 +15,7 @@ class ContatoEmergencia(models.Model):
     id_contato = models.ForeignKey(Usuario, on_delete=models.CASCADE, db_column='id_contato')
     id_tutor = models.ForeignKey(Tutor, on_delete=models.CASCADE, db_column='id_tutor')
     parentesco = models.CharField(max_length=20, choices=Parentesco.choices)
+    principal = models.BooleanField(default=False)
 
     class Meta:
         db_table = 'contato_emergencia'

@@ -1,8 +1,10 @@
+from copy import copy
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from tutor.models import Tutor
 from .models import Endereco
 from .forms import EndForm
+from .services import preencher_coordenadas_endereco
 
 
 def _erros_do_form(form):
@@ -38,12 +40,14 @@ def cadastrar(request):
     endereco = Endereco.objects.filter(id_tutor=tutor).first()
 
     if request.method == 'POST':
+        endereco_anterior = copy(endereco) if endereco else None
         form = EndForm(request.POST, instance=endereco)
 
         if form.is_valid():
             novo = endereco is None
             endereco = form.save(commit=False)
             endereco.id_tutor = tutor
+            preencher_coordenadas_endereco(endereco, endereco_anterior=endereco_anterior)
             endereco.save()
             messages.success(request, "Endereço cadastrado com sucesso!" if novo else "Endereço atualizado com sucesso!")
             return redirect('cadastrar')
@@ -66,10 +70,13 @@ def editar(request, id):
     endereco = get_object_or_404(Endereco, pk=id, id_tutor=request.session.get('id_usuario'))
 
     if request.method == 'POST':
+        endereco_anterior = copy(endereco)
         form = EndForm(request.POST, instance=endereco)
 
         if form.is_valid():
-            form.save()
+            endereco = form.save(commit=False)
+            preencher_coordenadas_endereco(endereco, endereco_anterior=endereco_anterior)
+            endereco.save()
             return redirect('cadastrar')
     else:
         form = EndForm(instance=endereco)

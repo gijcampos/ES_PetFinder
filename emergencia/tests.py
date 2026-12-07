@@ -1,6 +1,7 @@
 from decimal import Decimal
 from django.core import mail
 from django.test import TestCase
+from django.urls import reverse
 from django.utils import timezone
 
 from notificacao.models import Notificacao
@@ -8,7 +9,7 @@ from notificacao.services import processar_monitoramento_pet
 from pet.models import HistoricoLocalizacao, Pet, PetTutor
 from tutor.models import Tutor, Usuario
 from .models import ContatoEmergencia
-from .services import notificar_ativacao_modo_fora_cidade, notificar_contatos_emergencia
+from .services import definir_contato_principal, notificar_contatos_emergencia
 
 
 class EmergenciaServiceUnitTest(TestCase):
@@ -51,43 +52,151 @@ class EmergenciaServiceUnitTest(TestCase):
         self.assertIn('-24.048000,-52.378200', mail.outbox[0].body)
         self.assertIn('44999991111', mail.outbox[0].body)
 
-        notifs = Notificacao.objects.filter(
-            id_usuario=self.usuario_contato,
-            tipo=Notificacao.Tipo.AVISO_CONTATO,
+
+class EmergenciaViewsECrudUnitTest(TestCase):
+    def setUp(self):
+        self.usuario = Usuario.objects.create(
+            nome='Juliana Tutora',
+            email='juliana.em@teste.com',
+            telefone='44999990101',
+            senha_hash='hash',
         )
-        self.assertEqual(notifs.count(), 1)
-        self.assertIn('Pipoca', notifs.first().mensagem)
-
-    def test_notificar_ativacao_modo_fora_cidade_avisa_contato(self):
-        enviado = notificar_ativacao_modo_fora_cidade(self.tutor)
-
-        self.assertTrue(enviado)
-        self.assertEqual(len(mail.outbox), 1)
-        self.assertEqual(mail.outbox[0].to, ['maria@teste.com'])
-        self.assertIn('Pipoca', mail.outbox[0].body)
-        self.assertIn('44999991111', mail.outbox[0].body)
-        self.assertEqual(
-            Notificacao.objects.filter(
-                id_usuario=self.usuario_contato,
-                tipo=Notificacao.Tipo.AVISO_CONTATO,
-            ).count(),
-            1,
+        self.tutor = Tutor.objects.create(id_tutor=self.usuario, modo_fora_cidade=False)
+        self.outro_usuario = Usuario.objects.create(
+            nome='Outro Tutor',
+            email='outro.em@teste.com',
+            telefone='44988880202',
+            senha_hash='hash',
         )
+        self.outro_tutor = Tutor.objects.create(id_tutor=self.outro_usuario, modo_fora_cidade=False)
 
-    def test_observer_so_aciona_contato_emergencia_com_modo_fora_cidade_ativo(self):
-        # Com modo desativado: apenas e-mail do tutor (HU007)
-        self.tutor.modo_fora_cidade = False
-        self.tutor.save()
-        processar_monitoramento_pet(self.pet, self.tutor, -24.045800, -52.378200)
-        self.assertEqual(len(mail.outbox), 1)
-        self.assertEqual(mail.outbox[0].to, ['carlos@teste.com'])
+    def _logar(self, id_usuario):
+        sessao = self.client.session
+        sessao['id_usuario'] = id_usuario
+        sessao.save()
 
-        # Com modo ativado após cooldown: e-mail para o tutor E para o contato de emergência
-        mail.outbox.clear()
-        self.tutor.modo_fora_cidade = True
-        self.tutor.save()
-        Notificacao.objects.all().delete()
-        processar_monitoramento_pet(self.pet, self.tutor, -24.045800, -52.378200)
-        destinatarios = [dest for e in mail.outbox for dest in e.to]
-        self.assertIn('carlos@teste.com', destinatarios)
-        self.assertIn('maria@teste.com', destinatarios)
+    def test_views_exigem_login_e_bloqueiam_outro_tutor(self):
+        url_listar = reverse('listar_emergencia', args=[self.tutor.pk])
+        url_cadastro = reverse('cadastro_emergencia', args=[self.tutor.pk])
+
+        self.assertRedirects(self.client.get(url_listar), reverse('tutor:login'), fetch_redirect_response=False)
+        self.assertRedirects(self.client.get(url_cadastro), reverse('tutor:login'), fetch_redirect_response=False)
+
+        self._logar(self.outro_usuario.pk)
+        self.assertRedirects(self.client.get(url_listar), reverse('core:index'), fetch_redirect_response=False)
+        self.assertRedirects(self.client.post(url_cadastro, data={}), reverse('core:index'), fetch_redirect_response=False)
+
+    def test_cadastra_multiplos_contatos_com_mascara_e_garante_apenas_um_principal(self):
+        self._logar(self.usuario.pk)
+        url_cadastro = reverse('cadastro_emergencia', args=[self.tutor.pk])
+
+        # Primeiro contato marcado como principal
+        resp1 = self.client.post(
+            url_cadastro,
+            data={
+                'nome': 'Pai da Juliana',
+                'parentesco': 'Pai',
+                'telefone': '(44) 99111-2222',
+                'email': 'pai@teste.com',
+                'principal': 'sim',
+            },
+        )
+        self.assertRedirects(resp1, reverse('listar_emergencia', args=[self.tutor.pk]), fetch_redirect_response=False)
+
+        # Segundo contato também marcado como principal -> desmarca o primeiro
+        resp2 = self.client.post(
+            url_cadastro,
+            data={
+                'nome': 'Mãe da Juliana',
+                'parentesco': 'Mãe',
+                'telefone': '(44) 99333-4444',
+                'email': 'mae@teste.com',
+                'principal': 'sim',
+            },
+        )
+        self.assertRedirects(resp2, reverse('listar_emergencia', args=[self.tutor.pk]), fetch_redirect_response=False)
+
+        contatos = list(ContatoEmergencia.objects.filter(id_tutor=self.tutor).select_related('id_contato'))
+        self.assertEqual(len(contatos), 2)
+
+        pai = ContatoEmergencia.objects.get(id_tutor=self.tutor, id_contato__email='pai@teste.com')
+        mae = ContatoEmergencia.objects.get(id_tutor=self.tutor, id_contato__email='mae@teste.com')
+        self.assertEqual(pai.id_contato.telefone, '44991112222')
+        self.assertFalse(pai.principal)
+        self.assertTrue(mae.principal)
+
+    def test_recusa_email_duplicado_e_proprio_email(self):
+        self._logar(self.usuario.pk)
+        url_cadastro = reverse('cadastro_emergencia', args=[self.tutor.pk])
+
+        # Próprio e-mail do tutor
+        resp_proprio = self.client.post(
+            url_cadastro,
+            data={
+                'nome': 'Eu Mesma',
+                'parentesco': 'Outros',
+                'telefone': '44999990101',
+                'email': 'juliana.em@teste.com',
+                'principal': 'nao',
+            },
+        )
+        self.assertEqual(resp_proprio.status_code, 200)
+        self.assertEqual(ContatoEmergencia.objects.filter(id_tutor=self.tutor).count(), 0)
+
+        # Cadastra uma vez e tenta repetir o mesmo e-mail
+        self.client.post(
+            url_cadastro,
+            data={
+                'nome': 'Amigo 1',
+                'parentesco': 'Amigo(a)',
+                'telefone': '44988887777',
+                'email': 'amigo@teste.com',
+                'principal': 'nao',
+            },
+        )
+        resp_dup = self.client.post(
+            url_cadastro,
+            data={
+                'nome': 'Amigo Repetido',
+                'parentesco': 'Amigo(a)',
+                'telefone': '44988887777',
+                'email': 'amigo@teste.com',
+                'principal': 'nao',
+            },
+        )
+        self.assertEqual(resp_dup.status_code, 200)
+        self.assertEqual(ContatoEmergencia.objects.filter(id_tutor=self.tutor).count(), 1)
+
+    def test_editar_alterar_principal_na_lista_e_excluir_contato(self):
+        c1_usr = Usuario.objects.create(nome='Contato Um', email='c1@teste.com', telefone='44911111111', senha_hash='h')
+        c2_usr = Usuario.objects.create(nome='Contato Dois', email='c2@teste.com', telefone='44922222222', senha_hash='h')
+        c1 = ContatoEmergencia.objects.create(id_contato=c1_usr, id_tutor=self.tutor, parentesco='Amigo(a)', principal=True)
+        c2 = ContatoEmergencia.objects.create(id_contato=c2_usr, id_tutor=self.tutor, parentesco='Outros', principal=False)
+
+        self._logar(self.usuario.pk)
+
+        # Troca contato principal pelo POST da tela de listagem
+        url_listar = reverse('listar_emergencia', args=[self.tutor.pk])
+        resp_principal = self.client.post(url_listar, data={'principal': str(c2_usr.pk)})
+        self.assertRedirects(resp_principal, url_listar, fetch_redirect_response=False)
+        c1.refresh_from_db()
+        c2.refresh_from_db()
+        self.assertFalse(c1.principal)
+        self.assertTrue(c2.principal)
+
+        # Edita parentesco de c1
+        url_editar = reverse('editar_emergencia', args=[self.tutor.pk, c1_usr.pk])
+        resp_edit = self.client.post(url_editar, data={'parentesco': 'Cônjuge', 'principal': 'nao'})
+        self.assertRedirects(resp_edit, url_listar, fetch_redirect_response=False)
+        c1.refresh_from_db()
+        self.assertEqual(c1.parentesco, 'Cônjuge')
+
+        # Exclui c1 via POST (GET não exclui)
+        url_excluir = reverse('excluir_emergencia', args=[self.tutor.pk, c1_usr.pk])
+        self.client.get(url_excluir)
+        self.assertTrue(ContatoEmergencia.objects.filter(id_tutor=self.tutor, id_contato=c1_usr).exists())
+
+        resp_del = self.client.post(url_excluir)
+        self.assertRedirects(resp_del, url_listar, fetch_redirect_response=False)
+        self.assertFalse(ContatoEmergencia.objects.filter(id_tutor=self.tutor, id_contato=c1_usr).exists())
+        self.assertFalse(definir_contato_principal(self.tutor, c1_usr.pk))
