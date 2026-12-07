@@ -1,48 +1,89 @@
 from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib import messages
+from tutor.models import Tutor
 from .models import Endereco
 from .forms import EndForm
+
+
+def _erros_do_form(form):
+    """Erros do formulário em {campo: [mensagens]}, para a tela mostrar abaixo de cada campo."""
+    return {campo: [e['message'] for e in lista] for campo, lista in form.errors.get_json_data().items()}
+
+
+def _para_tela(origem):
+    """Endereço (do banco ou do POST) no formato que o JavaScript da tela usa."""
+    if isinstance(origem, Endereco):
+        pegar = lambda campo: getattr(origem, campo)
+    else:
+        pegar = origem.get
+    return {
+        'cep': pegar('cep') or '',
+        'rua': pegar('logradouro') or '',
+        'numero': pegar('numero') or '',
+        'bairro': pegar('bairro') or '',
+        'cidade': pegar('cidade') or '',
+        'uf': pegar('estado') or '',
+    }
 
 # ===== CADASTRAR ENDEREÇO =====
 
 def cadastrar(request):
+    # O endereço pertence ao tutor logado (id salvo na sessão pelo login).
+    # A mesma tela cadastra, mostra e edita o endereço dele.
+    id_usuario = request.session.get('id_usuario')
+    if not id_usuario:
+        return redirect('tutor:login')
+
+    tutor = get_object_or_404(Tutor, pk=id_usuario)
+    endereco = Endereco.objects.filter(id_tutor=tutor).first()
+
     if request.method == 'POST':
-        form = EndForm(request.POST)
+        form = EndForm(request.POST, instance=endereco)
 
         if form.is_valid():
-            form.save()
-            return redirect() # POSSIVEL TELA HTML DE REDIRECIONAMENTO PARA DEPOIS DE CADASRTRAR UM ENDEREÇO
+            novo = endereco is None
+            endereco = form.save(commit=False)
+            endereco.id_tutor = tutor
+            endereco.save()
+            messages.success(request, "Endereço cadastrado com sucesso!" if novo else "Endereço atualizado com sucesso!")
+            return redirect('cadastrar')
 
     else:
-        form = EndForm()
+        form = EndForm(instance=endereco)
 
-    # !!! COLOCAR CAMINHO HTML DA TELA DE CADASTRO DE ENDEREÇO !!!
-    return render(request, 'endereco/', {'form': form})
+    return render(request, 'endereco/cadastro_endereco.html', {
+        'form': form,
+        'endereco': endereco,
+        'endereco_tela': _para_tela(endereco) if endereco else None,
+        'enviado': _para_tela(request.POST) if form.is_bound else None,
+        'erros': _erros_do_form(form) if form.is_bound else {},
+    })
 
 # ===== EDITAR ENDEREÇO =====
 
 def editar(request, id):
-    endereco = get_object_or_404(Endereco, id=id)
+    # Só o próprio tutor logado pode mexer no endereço dele
+    endereco = get_object_or_404(Endereco, pk=id, id_tutor=request.session.get('id_usuario'))
 
     if request.method == 'POST':
         form = EndForm(request.POST, instance=endereco)
 
         if form.is_valid():
             form.save()
-            return redirect('') # COLOCAR POSSIVEL TELA DE LISTAGEM OU EDIÇÃO
+            return redirect('cadastrar')
     else:
         form = EndForm(instance=endereco)
 
-    # !!! COLOCAR CAMINHO DO HTML DE EDICAO DE ENDERECO !!!
-    return render(request, 'endereco/', {'form': form, 'endereco': endereco})
+    return render(request, 'endereco/cadastro_endereco.html', {'form': form, 'endereco': endereco})
 
 # ===== EXCLUIR ENDEREÇO =====
 
 def excluir(request, id):
-    endereco = get_object_or_404(Endereco, id=id)
+    # Só o próprio tutor logado pode mexer no endereço dele
+    endereco = get_object_or_404(Endereco, pk=id, id_tutor=request.session.get('id_usuario'))
     
     if request.method == 'POST':
         endereco.delete()
-        return redirect('') # POSSIVEL CAMINHO PARA REDIRECIONAR DEPOIS DE EXCLUIR ENDEREÇO
+        messages.info(request, "Endereço excluído com sucesso!")
 
-    # !!! COLOCAR CAMINHO DO HTML PARA REDIRECIONAR DEPOIS DA EXCLUSÃO DE ENDEREÇO JÁ CADASTRADO !!!
-    return render(request, 'endereco/', {'endereco': endereco})
+    return redirect('cadastrar')
