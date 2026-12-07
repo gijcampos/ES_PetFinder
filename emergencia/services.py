@@ -1,13 +1,29 @@
 # emergencia/services.py
 from django.core.mail import send_mail
 from django.conf import settings
+from django.db import transaction
 from emergencia.models import ContatoEmergencia
+
+
+@transaction.atomic
+def definir_contato_principal(tutor, id_contato) -> bool:
+    """Define qual contato de emergência é o principal do tutor (apenas um por tutor)."""
+    existe = ContatoEmergencia.objects.filter(id_tutor=tutor, id_contato_id=id_contato).exists()
+    if not existe:
+        return False
+    ContatoEmergencia.objects.filter(id_tutor=tutor).update(principal=False)
+    ContatoEmergencia.objects.filter(id_tutor=tutor, id_contato_id=id_contato).update(principal=True)
+    return True
 
 def notificar_contatos_emergencia(pet, tutor, ultima_localizacao, distancia_metros):
     if not tutor.modo_fora_cidade:
         return False
 
-    contatos = ContatoEmergencia.objects.filter(id_tutor=tutor).select_related('id_contato')
+    contatos = (
+        ContatoEmergencia.objects.filter(id_tutor=tutor)
+        .select_related('id_contato')
+        .order_by('-principal', 'id_contato__nome')
+    )
     if not contatos.exists():
         return False
 
