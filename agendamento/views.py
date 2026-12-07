@@ -1,104 +1,165 @@
 from datetime import datetime
-from django.shortcuts import render, redirect, get_object_or_404
+
 from django.contrib import messages
+from django.http import JsonResponse
+from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
-from .models import Agendamento
-from tutor.models import Tutor
-from pet.models import Pet
 from clinica.models import Clinica
-from pet.models import PetTutor
+from clinica.services import eh_feriado
+from pet.models import Pet, PetTutor
+from tutor.models import Tutor
+from . import services
+from .models import Agendamento
 
-def criar_agendamento(request):
-    # Só o tutor logado agenda (id salvo na sessão pelo login)
+
+def _tutor_logado(request):
+    """Tutor da sessão (o login grava `id_usuario`); None se não estiver logado."""
     id_usuario = request.session.get('id_usuario')
     if not id_usuario:
+        return None
+    return Tutor.objects.filter(pk=id_usuario).first()
+
+
+def _parse_data_hora(valor):
+    return timezone.make_aware(datetime.strptime((valor or '').strip(), '%Y-%m-%dT%H:%M'))
+
+
+# ===== LISTAGEM DOS AGENDAMENTOS =====
+
+def listar_agendamentos(request):
+    tutor = _tutor_logado(request)
+    if not tutor:
         return redirect('tutor:login')
 
-    # Se o usuário acessou a página apenas para visualizar o formulário (GET)
-    if request.method == 'GET':
-        vinculos = PetTutor.objects.filter(id_tutor_id=id_usuario).select_related('id_coleira')
-        # Horários já reservados, por clínica, para a grade marcar como "Ocupado"
-        ocupados = {}
-        for id_clinica, data_hora in Agendamento.objects.filter(
-            data_hora__gte=timezone.now()
-        ).values_list('id_clinica_id', 'data_hora'):
-            ocupados.setdefault(str(id_clinica), []).append(
-                timezone.localtime(data_hora).strftime('%Y-%m-%dT%H:%M')
-            )
-        contexto = {
-            'clinicas': Clinica.objects.all(),
-            'pets': [v.id_coleira for v in vinculos],  # só os pets do tutor logado
-            'id_tutor': id_usuario,
-            'ocupados': ocupados,
-        }
-        return render(request, 'agendamento/agendamento.html', contexto)
-
-    # Se o usuário clicou no botão "Confirmar agendamento" do formulário (POST)
-    elif request.method == 'POST':
-        try:
-            # Em templates HTML, pegamos os dados do 'name' dos inputs usando request.POST
-            tutor_id = request.POST.get('id_tutor') 
-            coleira_id = request.POST.get('id_coleira')
-            clinica_id = request.POST.get('id_clinica')
-            tipo_atendimento = request.POST.get('tipo_atendimento', 'consulta')
-            data_hora_str = request.POST.get('data_hora')
-            
-            # O input type="datetime-local" do HTML costuma enviar no formato com "T"
-            data_hora = datetime.strptime(data_hora_str, '%Y-%m-%dT%H:%M')
-            if timezone.is_naive(data_hora):
-                data_hora = timezone.make_aware(data_hora)
-            
-            hora = data_hora.hour
-            dia_semana = data_hora.weekday() 
-            
-            # REGRAS DE FUNCIONAMENTO
-            if dia_semana == 6:
-                messages.error(request, 'A clínica não abre aos domingos.')
-                return redirect('criar_agendamento') # --> ROTA DE CRIAÇÃO DO AGENDAMENTO
-                
-            if dia_semana == 5 and hora >= 12:
-                messages.error(request, 'Aos sábados, a clínica atende apenas até as 12:00.')
-                return redirect('criar_agendamento') # --> ROTA DE CRIAÇÃO DO AGENDAMENTO
-                
-            if hora < 8 or hora >= 18:
-                messages.error(request, 'Horário fora do funcionamento (08:00 às 18:00).')
-                return redirect('criar_agendamento') # --> ROTA DE CRIAÇÃO DO AGENDAMENTO
-
-            # REGRA DE DISPONIBILIDADE
-            if Agendamento.objects.filter(id_clinica_id=clinica_id, data_hora=data_hora).exists():
-                messages.warning(request, 'Este horário já está reservado. Selecione outro na grade.')
-                return redirect('criar_agendamento') # --> ROTA DE CRIAÇÃO DO AGENDAMENTO
-
-            # BUSCA INSTÂNCIAS E SALVA
-            tutor_obj = get_object_or_404(Tutor, pk=tutor_id)
-            pet_obj = get_object_or_404(Pet, pk=coleira_id)
-            clinica_obj = get_object_or_404(Clinica, pk=clinica_id)
-
-            Agendamento.objects.create(
-                id_tutor=tutor_obj,
-                id_coleira=pet_obj,
-                id_clinica=clinica_obj,
-                data_hora=data_hora,
-                tipo_atendimento=tipo_atendimento
-            )
-            
-            # Mensagem de sucesso e redirecionamento para alguma pagina após o sucesso
-            messages.success(request, 'Agendamento confirmado com sucesso!')
-
-            return redirect('core:index')
-
-        except Exception as e:
-            messages.error(request, f'Erro ao processar: {str(e)}')
-            return redirect('criar_agendamento') # --> COLOCAR UMA ROTA HTML PARA REDIRECIONAMENTO CASO DE ERRADO
+    return render(request, 'agendamento/listar_agendamentos.html', {
+        'tutor': tutor,
+        'agendamentos': services.listar_agendamentos_tutor(tutor),
+        'agora': timezone.now(),  # o template só mostra Reagendar/Cancelar se data_hora > agora
+    })
 
 
-def cancelar_agendamento(request, id_agendamento):
+# ===== NOVO AGENDAMENTO =====
+
+def criar_agendamento(request):
+    tutor = _tutor_logado(request)
+    if not tutor:
+        return redirect('tutor:login')
 
     if request.method == 'POST':
-        agendamento = get_object_or_404(Agendamento, id_agendamento=id_agendamento)
-        agendamento.delete()
-        
-        messages.success(request, 'Agendamento cancelado com sucesso.')
+        try:
+            data_hora = _parse_data_hora(request.POST.get('data_hora'))
+        except ValueError:
+            messages.error(request, 'Informe uma data e hora válidas.')
+            return redirect('criar_agendamento')
 
-    return redirect('core:index')
+        pet = get_object_or_404(Pet, pk=request.POST.get('id_coleira'))
+        clinica = get_object_or_404(Clinica, pk=request.POST.get('id_clinica'))
+
+        try:
+            services.criar_agendamento(
+                tutor,
+                pet,
+                clinica,
+                data_hora,
+                request.POST.get('tipo_atendimento', 'consulta'),
+            )
+        except services.AgendamentoError as erro:
+            messages.error(request, str(erro))
+            return redirect('criar_agendamento')
+
+        messages.success(request, 'Agendamento confirmado com sucesso!')
+        return redirect('listar_agendamentos')
+
+    vinculos = PetTutor.objects.filter(id_tutor=tutor).select_related('id_coleira')
+    clinicas = list(Clinica.objects.prefetch_related('horarios').all())
+    contexto = {
+        'tutor': tutor,
+        'id_tutor': tutor.pk,
+        'pets': [v.id_coleira for v in vinculos],  # só os pets do tutor logado
+        'clinicas': clinicas,
+        'tipos': Agendamento.TIPO_ATENDIMENTO_CHOICES,
+        'ocupados': services.obter_horarios_ocupados_por_clinica(),
+        'horarios_clinicas': services.obter_horarios_funcionamento_clinicas(clinicas),
+    }
+    return render(request, 'agendamento/agendamento.html', contexto)
+
+
+# ===== REAGENDAR AGENDAMENTO =====
+
+def reagendar_agendamento(request, id_agendamento):
+    tutor = _tutor_logado(request)
+    if not tutor:
+        return redirect('tutor:login')
+
+    if request.method == 'POST':
+        agendamento = get_object_or_404(
+            Agendamento.objects.select_related('id_clinica'),
+            pk=id_agendamento,
+        )
+        try:
+            nova_data_hora = _parse_data_hora(request.POST.get('data_hora'))
+        except ValueError:
+            messages.error(request, 'Informe uma nova data e hora válidas.')
+            return redirect('listar_agendamentos')
+
+        try:
+            services.reagendar_agendamento(agendamento, tutor, nova_data_hora)
+            messages.success(request, 'Agendamento reagendado com sucesso!')
+        except services.AgendamentoError as erro:
+            messages.error(request, str(erro))
+
+    return redirect('listar_agendamentos')
+
+
+# ===== CANCELAR AGENDAMENTO =====
+
+def cancelar_agendamento(request, id_agendamento):
+    tutor = _tutor_logado(request)
+    if not tutor:
+        return redirect('tutor:login')
+
+    if request.method == 'POST':
+        agendamento = get_object_or_404(Agendamento, pk=id_agendamento)
+        try:
+            services.cancelar_agendamento(agendamento, tutor)
+            messages.success(request, 'Agendamento cancelado com sucesso.')
+        except services.AgendamentoError as erro:
+            messages.error(request, str(erro))
+
+    return redirect('listar_agendamentos')
+
+
+# ===== API DE HORÁRIOS DISPONÍVEIS =====
+
+def api_horarios_disponiveis(request, id_clinica):
+    tutor = _tutor_logado(request)
+    if not tutor:
+        return JsonResponse({'erro': 'Autenticação necessária.'}, status=401)
+
+    clinica = get_object_or_404(Clinica.objects.prefetch_related('horarios'), pk=id_clinica)
+    data_str = request.GET.get('data')
+    if data_str:
+        try:
+            data_consulta = datetime.strptime(data_str, '%Y-%m-%d').date()
+        except ValueError:
+            return JsonResponse({'erro': 'Formato de data inválido. Use AAAA-MM-DD.'}, status=400)
+    else:
+        data_consulta = timezone.localdate()
+
+    disponiveis = services.listar_horarios_disponiveis(clinica, data_consulta)
+    ocupados = [
+        timezone.localtime(dt).strftime('%H:%M')
+        for dt in Agendamento.objects.filter(
+            id_clinica=clinica,
+            data_hora__date=data_consulta,
+        ).values_list('data_hora', flat=True)
+    ]
+
+    return JsonResponse({
+        'id_clinica': clinica.id_clinica,
+        'data': data_consulta.strftime('%Y-%m-%d'),
+        'eh_feriado': eh_feriado(data_consulta),
+        'horarios_disponiveis': [dt.strftime('%H:%M') for dt in disponiveis],
+        'horarios_ocupados': sorted(ocupados),
+    })
