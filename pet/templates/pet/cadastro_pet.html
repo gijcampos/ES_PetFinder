@@ -12,7 +12,6 @@
 </head>
 <body>
   <header>
-    <a href="{% url 'tutor:ambiente_tutor' %}" aria-label="PetFinder - voltar ao início">
     <a href="{% url 'core:index' %}" aria-label="PetFinder - voltar ao início">
       <img class="logo" src="{% static 'img/PetFinder-Logo.png' %}" alt="PetFinder - Coleira inteligente"
            onerror="this.style.display='none'">
@@ -23,7 +22,6 @@
     <section class="cartao">
       <h1>Cadastre seu pet!</h1>
 
-      <form id="form-pet" method="post">
       <form id="form-pet" method="POST">
         {% csrf_token %}
         <div class="grade">
@@ -55,8 +53,7 @@
             <label for="id_disp_rastreamento">ID da coleira*</label>
             <div class="campo-prefixo">
               <span aria-hidden="true">#</span>
-              <input id="coleira" name="id_coleira" type="text" maxlength="9" autocomplete="off" required value="{{ form.id_coleira.value|default_if_none:'' }}">
-              <input id="id_disp_rastreamento" name="id_coleira" type="text" autocomplete="off" required>
+              <input id="id_disp_rastreamento" name="id_coleira" type="text" maxlength="9" autocomplete="off" required value="{{ form.id_coleira.value|default_if_none:'' }}">
             </div>
           </div>
 
@@ -71,7 +68,6 @@
           {% for campo in form %}{% for erro in campo.errors %}{{ campo.label }}: {{ erro }} {% endfor %}{% endfor %}
           {% for erro in form.non_field_errors %}{{ erro }} {% endfor %}
         </p>
-        <p class="status" id="status" role="status">{% for campo, erros in form.errors.items %}{% for erro in erros %}{{ campo }}: {{ erro }} {% endfor %}{% endfor %}</p>
 
         <div class="rodape">
           <p class="obrigatorio">*Campos obrigatórios</p>
@@ -84,21 +80,6 @@
     </section>
   </main>
 
-  <script>
-    const form = document.getElementById("form-pet");
-    const status = document.getElementById("status");
-
-    const coleira = document.getElementById("coleira");
-    coleira.addEventListener("input", () => {
-      coleira.value = coleira.value.replace(/^#+/, "");
-    });
-
-    document.getElementById("cancelar").addEventListener("click", () => {
-      form.reset();
-      status.textContent = "";
-      if (history.length > 1) history.back();
-    });
-  </script>
   <script src="{% static 'js/pet.js' %}"></script>
 </body>
 </html>
