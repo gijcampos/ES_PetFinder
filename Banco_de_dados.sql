@@ -103,6 +103,7 @@ CREATE TABLE agendamento (
   id_coleira     CHAR(9) NOT NULL,
   id_clinica     INT NOT NULL,
   data_hora      DATETIME NOT NULL,
+  tipo_atendimento ENUM('consulta','vacina','exame') NOT NULL DEFAULT 'consulta',
   FOREIGN KEY (id_tutor)   REFERENCES tutor(id_tutor),
   FOREIGN KEY (id_coleira) REFERENCES pet(id_coleira),
   FOREIGN KEY (id_clinica) REFERENCES clinica(id_clinica),

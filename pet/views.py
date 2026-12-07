@@ -3,8 +3,10 @@ from .models import Pet, PetTutor
 from .forms import PetsForm
 from datetime import date, datetime, timedelta
 from django.contrib import messages
-from .services import (obter_endereco_base_pet, obter_historico_diario, obter_status_tempo_real_pet,)
-from django.http import JsonResponse
+from .services import (obter_endereco_base_pet, obter_historico_diario, obter_status_tempo_real_pet, registrar_localizacao, LocalizacaoInvalida)
+import json
+from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.http import require_POST
 
 # ===== LISTAR PETS =====
 
@@ -207,3 +209,39 @@ def api_historico_localizacao_pet(request, id_coleira):
         "raio_m": dados["centro_mapa"]["raio_metros"],
         "registros": registros,
     })
+# ===== PÁGINA PÚBLICA DA COLEIRA (destino do QR Code / NFC) =====
+
+def pet_encontrado(request, id_coleira):
+    """Quem escaneia a coleira vê os dados do pet e o contato do tutor, sem login."""
+    pet = get_object_or_404(Pet, pk=id_coleira)
+    vinculos = PetTutor.objects.filter(id_coleira=pet).select_related('id_tutor__id_tutor')
+    tutores = [v.id_tutor.id_tutor for v in vinculos]  # objetos Usuario (nome, telefone)
+
+    return render(request, 'pet/pet_encontrado.html', {'pet': pet, 'tutores': tutores})
+
+
+# ===== API PÚBLICA: RECEBE A LOCALIZAÇÃO DE QUEM ESCANEOU =====
+
+@csrf_exempt  # endpoint público, sem sessão de usuário: não há o que o CSRF proteger
+@require_POST
+def registrar_localizacao_pet(request, id_coleira):
+    pet = Pet.objects.filter(pk=id_coleira).first()
+    if not pet:
+        return JsonResponse({'ok': False, 'erro': 'Coleira não encontrada.'}, status=404)
+
+    if request.content_type == 'application/json':
+        try:
+            dados = json.loads(request.body or b'{}')
+        except ValueError:
+            return JsonResponse({'ok': False, 'erro': 'JSON inválido.'}, status=400)
+        if not isinstance(dados, dict):
+            return JsonResponse({'ok': False, 'erro': 'JSON inválido.'}, status=400)
+    else:
+        dados = request.POST
+
+    try:
+        registrar_localizacao(pet, dados.get('latitude'), dados.get('longitude'))
+    except LocalizacaoInvalida as erro:
+        return JsonResponse({'ok': False, 'erro': str(erro)}, status=400)
+
+    return JsonResponse({'ok': True, 'mensagem': 'Localização enviada. Obrigado por ajudar!'}, status=201)

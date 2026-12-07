@@ -13,4 +13,6 @@ urlpatterns = [
     path('api/localizacao/<str:id_coleira>/', views.api_localizacao_tempo_real, name='api_localizacao_tempo_real'),
     path('api/pets', views.api_listar_pets_tutor, name='api_listar_pets_tutor'),
     path('api/pets/<str:id_coleira>/historico', views.api_historico_localizacao_pet, name='api_historico_localizacao_pet'),
+    path('<str:id_coleira>/encontrado/', views.pet_encontrado, name='pet_encontrado'),
+    path('<str:id_coleira>/localizacao/', views.registrar_localizacao_pet, name='registrar_localizacao_pet'),
 ]
