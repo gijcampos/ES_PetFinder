@@ -13,7 +13,7 @@
 <body>
   <header>
     <a href="{% url 'core:index' %}" aria-label="PetFinder - voltar ao início">
-      <img class="logo" src="{% static 'img/PetFinder-Logo.png' %}" alt="PetFinder - Coleira inteligente"
+      <img class="logo" src="{% static 'core/img/PetFinder-Logo.png' %}" alt="PetFinder - Coleira inteligente"
            onerror="this.style.display='none'">
     </a>
   </header>
@@ -27,17 +27,17 @@
         <div class="grade">
           <div class="nome">
             <label for="nome">Nome*</label>
-            <input id="nome" name="nome" type="text" value="{{ form.nome.value|default_if_none:'' }}" autocomplete="off" required>
+            <input id="nome" name="nome" type="text" maxlength="60" value="{{ form.nome.value|default_if_none:'' }}" autocomplete="off" required>
           </div>
 
           <div class="idade">
             <label for="idade">Idade*</label>
-            <input id="idade" name="idade" type="text" value="{{ form.idade.value|default_if_none:'' }}" autocomplete="off" required>
+            <input id="idade" name="idade" type="number" min="0" max="255" value="{{ form.idade.value|default_if_none:'' }}" autocomplete="off" required>
           </div>
 
           <div class="especie">
             <label for="especie">Espécie*</label>
-            <input id="especie" name="especie" type="text" value="{{ form.especie.value|default_if_none:'' }}" list="lista-especies" autocomplete="off" required>
+            <input id="especie" name="especie" type="text" maxlength="30" value="{{ form.especie.value|default_if_none:'' }}" list="lista-especies" autocomplete="off" required>
             <datalist id="lista-especies">
               <option value="Cachorro">
               <option value="Gato">
@@ -46,7 +46,7 @@
 
           <div class="raca">
             <label for="raca">Raça*</label>
-            <input id="raca" name="raca" type="text" value="{{ form.raca.value|default_if_none:'' }}" autocomplete="off" required>
+            <input id="raca" name="raca" type="text" maxlength="50" value="{{ form.raca.value|default_if_none:'' }}" autocomplete="off" required>
           </div>
 
           <div class="coleira">
@@ -59,11 +59,15 @@
 
           <div class="obs">
             <label for="obs">Observações:</label>
-            <textarea id="obs" name="obs" rows="1"></textarea>
+            <textarea id="obs" name="observacao" maxlength="255" rows="2">{{ form.observacao.value|default_if_none:'' }}</textarea>
           </div>
         </div>
 
-        <p class="status" id="status" role="status">{% for campo, erros in form.errors.items %}{% for erro in erros %}{{ campo }}: {{ erro }} {% endfor %}{% endfor %}</p>
+        <p class="status" id="status" role="status">
+          {% for mensagem in messages %}{{ mensagem }} {% endfor %}
+          {% for campo in form %}{% for erro in campo.errors %}{{ campo.label }}: {{ erro }} {% endfor %}{% endfor %}
+          {% for erro in form.non_field_errors %}{{ erro }} {% endfor %}
+        </p>
 
         <div class="rodape">
           <p class="obrigatorio">*Campos obrigatórios</p>

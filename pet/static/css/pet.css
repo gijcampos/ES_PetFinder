@@ -21,7 +21,7 @@
     header {
       padding: 16px 40px;
       background-color: var(--branco);
-      background-image: url("../img/pagina-patinhas-clara.png");
+      background-image: url("/static/core/img/pagina-patinhas-clara.png");
       background-size: cover;    
     }
     

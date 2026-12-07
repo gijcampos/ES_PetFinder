@@ -66,8 +66,12 @@ def cadastrar(request):
 # ===== EDITAR ENDEREÇO =====
 
 def editar(request, id):
+    id_usuario = request.session.get('id_usuario')
+    if not id_usuario:
+        return redirect('tutor:login')
+
     # Só o próprio tutor logado pode mexer no endereço dele
-    endereco = get_object_or_404(Endereco, pk=id, id_tutor=request.session.get('id_usuario'))
+    endereco = get_object_or_404(Endereco, pk=id, id_tutor=id_usuario)
 
     if request.method == 'POST':
         endereco_anterior = copy(endereco)
@@ -77,17 +81,28 @@ def editar(request, id):
             endereco = form.save(commit=False)
             preencher_coordenadas_endereco(endereco, endereco_anterior=endereco_anterior)
             endereco.save()
+            messages.success(request, "Endereço atualizado com sucesso!")
             return redirect('cadastrar')
     else:
         form = EndForm(instance=endereco)
 
-    return render(request, 'endereco/cadastro_endereco.html', {'form': form, 'endereco': endereco})
+    return render(request, 'endereco/cadastro_endereco.html', {
+        'form': form,
+        'endereco': endereco,
+        'endereco_tela': _para_tela(endereco),
+        'enviado': _para_tela(request.POST) if form.is_bound else None,
+        'erros': _erros_do_form(form) if form.is_bound else {},
+    })
 
 # ===== EXCLUIR ENDEREÇO =====
 
 def excluir(request, id):
+    id_usuario = request.session.get('id_usuario')
+    if not id_usuario:
+        return redirect('tutor:login')
+
     # Só o próprio tutor logado pode mexer no endereço dele
-    endereco = get_object_or_404(Endereco, pk=id, id_tutor=request.session.get('id_usuario'))
+    endereco = get_object_or_404(Endereco, pk=id, id_tutor=id_usuario)
     
     if request.method == 'POST':
         endereco.delete()

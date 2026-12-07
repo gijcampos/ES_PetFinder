@@ -22,12 +22,16 @@ header {
   min-height: 104px;
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
   padding: 8px clamp(20px, 2.5vw, 24px);
   background-color: var(--branco);
-  background-image: url("../img/pagina-patinhas-clara.png");
+  background-image: url("/static/core/img/pagina-patinhas-clara.png");
   background-size: cover;
   background-position: top left;
 }
+.header-acoes { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .logo { display: block; height: 88px; width: auto; }
 
 main { flex: 1; display: flex; padding: clamp(14px, 2.4vw, 26px); }
@@ -151,9 +155,59 @@ main { flex: 1; display: flex; padding: clamp(14px, 2.4vw, 26px); }
 .clinica:hover, .clinica.ativa { background: #cdbcc0; }
 .clinica:focus-visible { outline: 3px solid var(--azul); outline-offset: -3px; }
 
+.barra-busca { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.barra-busca #busca { flex: 1; min-width: 220px; }
+.filtro-abertas {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--branco);
+  font-size: 0.92rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+.filtro-abertas input { width: 18px; height: 18px; cursor: pointer; }
+.mensagens-clinica {
+  padding: 10px 14px;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--azul);
+  border-radius: 12px;
+  font-size: 0.92rem;
+  font-weight: 500;
+}
 .topo { display: flex; align-items: flex-start; gap: 6px; }
 .topo svg { flex: none; width: 34px; height: 44px; }
-.nome { font-size: clamp(1.1rem, 1.7vw, 1.45rem); font-weight: 400; line-height: 1.25; }
+.nome { flex: 1; font-size: clamp(1.1rem, 1.7vw, 1.45rem); font-weight: 400; line-height: 1.25; }
+.form-acao-inline { display: inline; }
+.btn-estrela {
+  background: none;
+  border: 0;
+  font-size: 1.4rem;
+  line-height: 1;
+  color: #777;
+  cursor: pointer;
+  padding: 2px 4px;
+}
+.btn-estrela.ativa, .btn-estrela:hover { color: #d9a700; }
+.clinica-acoes {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+.clinica-acoes .status { margin-left: auto; }
+.acao-link {
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--azul);
+  background: none;
+  border: 0;
+  padding: 2px 4px;
+  cursor: pointer;
+  text-decoration: underline;
+}
+.acao-excluir { color: var(--vermelho); }
 .estrela { color: #f2c200; }
 .endereco, .distancia { margin-left: 4px; font-size: 0.88rem; }
 .endereco { margin-top: 8px; }

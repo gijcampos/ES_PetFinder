@@ -1,6 +1,6 @@
 // PetFinder - tela de novo agendamento
-// O envio é feito pelo formulário (POST em criar_agendamento). As regras de
-// funcionamento são conferidas de novo no servidor (agendamento/views.py).
+// Consulta os horários reais da clínica selecionada (expediente, 24h, feriados e reservas)
+// via /agendamento/api/horarios/<id_clinica>/?data=AAAA-MM-DD.
 
 const form = document.getElementById("form-agendamento");
 const petSelect = document.getElementById("pet");
@@ -8,27 +8,21 @@ const clinicaSelect = document.getElementById("clinica");
 const dataFormatada = document.getElementById("data-formatada");
 const tituloHorarios = document.getElementById("titulo-horarios");
 const gradeHorarios = document.getElementById("grade-horarios");
+const observacaoEl = document.getElementById("observacao-horarios");
 const campoTipo = document.getElementById("tipo_atendimento");
 const campoDataHora = document.getElementById("data_hora");
 
-// Horários já reservados, por clínica: { "<id_clinica>": ["2026-12-10T08:00", ...] }
-let ocupados = {};
-try {
-  ocupados = JSON.parse(document.getElementById("agendamentos-ocupados").textContent) || {};
-} catch (e) { /* sem dados: tudo disponível */ }
+const CONFIG = window.AGENDAMENTO_CONFIG || {};
 
-// Mesmas regras do servidor: seg-sex 08:00-18:00, sábado 08:00-12:00, domingo fechado
-const SLOTS = [];
-for (let h = 8; h < 18; h++) {
-  SLOTS.push(`${String(h).padStart(2, "0")}:00`, `${String(h).padStart(2, "0")}:30`);
-}
-function dentroDoFuncionamento(data, hora) {
-  const dia = data.getDay();            // 0 = domingo, 6 = sábado
-  const h = Number(hora.slice(0, 2));
-  if (dia === 0) return false;
-  if (dia === 6 && h >= 12) return false;
-  return true;
-}
+let ocupadosFallback = {};
+try {
+  ocupadosFallback = JSON.parse(document.getElementById("agendamentos-ocupados").textContent) || {};
+} catch (e) { /* sem dados */ }
+
+let horariosClinicas = {};
+try {
+  horariosClinicas = JSON.parse(document.getElementById("horarios-clinicas").textContent) || {};
+} catch (e) { /* sem dados */ }
 
 const pad = (n) => String(n).padStart(2, "0");
 const ymd = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -36,6 +30,7 @@ const hoje = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
 
 let dataSelecionada = hoje();
 let horarioSelecionado = null;
+let requisicaoAtual = 0;
 
 const formatoCompleto = new Intl.DateTimeFormat("pt-BR", { weekday: "short", day: "2-digit", month: "short", year: "numeric" });
 const formatoCurto = new Intl.DateTimeFormat("pt-BR", { weekday: "short", day: "2-digit", month: "short" });
@@ -47,24 +42,78 @@ function atualizarData() {
   document.getElementById("dia-anterior").disabled = dataSelecionada <= hoje();
 }
 
-function statusDoHorario(hora) {
-  if (!dentroDoFuncionamento(dataSelecionada, hora)) return "bloqueado";
-  const agora = new Date();
-  const [h, m] = hora.split(":").map(Number);
-  const quando = new Date(dataSelecionada); quando.setHours(h, m, 0, 0);
-  if (quando <= agora) return "bloqueado";
-  const lista = (clinicaSelect && ocupados[clinicaSelect.value]) || [];
-  if (lista.includes(`${ymd(dataSelecionada)}T${hora}`)) return "ocupado";
-  return "disponivel";
+function atualizarObservacaoClinica(ehFeriado) {
+  if (!observacaoEl || !clinicaSelect || !clinicaSelect.value) return;
+  const diaBr = String(dataSelecionada.getDay() + 1); // 1=Dom .. 7=Sáb
+  const diasClinica = horariosClinicas[clinicaSelect.value] || {};
+  const expediente = diasClinica[diaBr];
+
+  if (!expediente) {
+    observacaoEl.textContent = "A clínica selecionada não atende neste dia da semana.";
+  } else if (expediente.eh_24h) {
+    observacaoEl.textContent = "Atendimento 24 horas neste dia (inclusive em feriados).";
+  } else if (ehFeriado) {
+    observacaoEl.textContent = "Feriado: a clínica selecionada está fechada nesta data.";
+  } else {
+    observacaoEl.textContent = `Funcionamento neste dia: ${expediente.abre} às ${expediente.fecha}.`;
+  }
 }
 
-function renderizarHorarios() {
+function gerarSlotsGrade(disponiveis, ocupados) {
+  const todos = new Set([...disponiveis, ...ocupados]);
+  const diaBr = String(dataSelecionada.getDay() + 1);
+  const expediente = clinicaSelect && clinicaSelect.value
+    ? (horariosClinicas[clinicaSelect.value] || {})[diaBr]
+    : null;
+
+  if (expediente) {
+    if (expediente.eh_24h) {
+      for (let h = 0; h < 24; h++) {
+        todos.add(`${pad(h)}:00`);
+        todos.add(`${pad(h)}:30`);
+      }
+    } else if (expediente.abre && expediente.fecha) {
+      const [hIni, mIni] = expediente.abre.split(":").map(Number);
+      const [hFim, mFim] = expediente.fecha.split(":").map(Number);
+      let min = hIni * 60 + mIni;
+      const fim = hFim * 60 + mFim;
+      while (min < fim) {
+        todos.add(`${pad(Math.floor(min / 60))}:${pad(min % 60)}`);
+        min += 30;
+      }
+    }
+  }
+
+  return Array.from(todos).sort();
+}
+
+function desenharSlots(disponiveis, ocupados, ehFeriado) {
   gradeHorarios.innerHTML = "";
   horarioSelecionado = null;
   campoDataHora.value = "";
+  atualizarObservacaoClinica(ehFeriado);
 
-  SLOTS.forEach((hora) => {
-    const status = statusDoHorario(hora);
+  const dispSet = new Set(disponiveis);
+  const ocupSet = new Set(ocupados);
+  const slots = gerarSlotsGrade(disponiveis, ocupados);
+
+  if (!slots.length) {
+    const aviso = document.createElement("p");
+    aviso.className = "observacao";
+    aviso.textContent = ehFeriado
+      ? "Clínica fechada neste feriado. Escolha outra data."
+      : "Nenhum horário de atendimento para esta data.";
+    gradeHorarios.appendChild(aviso);
+    return;
+  }
+
+  slots.forEach((hora) => {
+    const status = ocupSet.has(hora)
+      ? "ocupado"
+      : dispSet.has(hora)
+        ? "disponivel"
+        : "bloqueado";
+
     const botao = document.createElement("button");
     botao.type = "button";
     botao.className = `horario ${status}`;
@@ -90,6 +139,40 @@ function renderizarHorarios() {
   });
 }
 
+async function renderizarHorarios() {
+  gradeHorarios.innerHTML = "";
+  horarioSelecionado = null;
+  campoDataHora.value = "";
+
+  if (!clinicaSelect || !clinicaSelect.value) {
+    return;
+  }
+
+  const token = ++requisicaoAtual;
+  const dataStr = ymd(dataSelecionada);
+  const apiUrl = String(CONFIG.apiHorariosUrl || "/agendamento/api/horarios/0/")
+    .replace(/\/0\/?$/, `/${encodeURIComponent(clinicaSelect.value)}/`) + `?data=${dataStr}`;
+
+  try {
+    const resp = await fetch(apiUrl);
+    if (!resp.ok) throw new Error(resp.status);
+    const dados = await resp.json();
+    if (token !== requisicaoAtual) return;
+    desenharSlots(
+      dados.horarios_disponiveis || [],
+      dados.horarios_ocupados || [],
+      Boolean(dados.eh_feriado)
+    );
+  } catch (e) {
+    if (token !== requisicaoAtual) return;
+    // Fallback offline usando o mapa inicial de ocupados
+    const listaOcup = (ocupadosFallback[clinicaSelect.value] || [])
+      .filter((dt) => dt.startsWith(`${dataStr}T`))
+      .map((dt) => dt.slice(11, 16));
+    desenharSlots([], listaOcup, false);
+  }
+}
+
 // Tipo de atendimento (consulta, vacina ou exame)
 document.querySelectorAll(".tipo-btn").forEach((botao) => {
   botao.addEventListener("click", () => {
@@ -100,6 +183,7 @@ document.querySelectorAll(".tipo-btn").forEach((botao) => {
 });
 
 document.getElementById("dia-anterior").addEventListener("click", () => {
+  if (dataSelecionada <= hoje()) return;
   dataSelecionada.setDate(dataSelecionada.getDate() - 1);
   atualizarData();
   renderizarHorarios();
@@ -110,10 +194,8 @@ document.getElementById("proximo-dia").addEventListener("click", () => {
   renderizarHorarios();
 });
 
-// Mudar de clínica atualiza os horários ocupados
 if (clinicaSelect) clinicaSelect.addEventListener("change", renderizarHorarios);
 
-// Confirmar: só envia com pet, clínica e horário escolhidos
 form.addEventListener("submit", (e) => {
   if (!petSelect.value) {
     e.preventDefault();

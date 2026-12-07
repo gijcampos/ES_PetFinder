@@ -12,7 +12,7 @@
 </head>
 <body>
   <header>
-    <img class="logo" src="{% static 'img/PetFinder-Logo.png' %}" alt="PetFinder - Coleira inteligente"
+    <img class="logo" src="{% static 'core/img/PetFinder-Logo.png' %}" alt="PetFinder - Coleira inteligente"
          onerror="this.style.display='none'">
   </header>
 
@@ -27,6 +27,7 @@
         <p><strong>Espécie:</strong> {{ pet.especie|default:"Não informada" }}</p>
         <p><strong>Raça:</strong> {{ pet.raca|default:"Não informada" }}</p>
         <p><strong>ID da coleira:</strong> #{{ pet.id_coleira }}</p>
+        {% if pet.observacao %}<p><strong>Observações:</strong> {{ pet.observacao }}</p>{% endif %}
       </div>
 
       <div style="margin: 16px 0;">

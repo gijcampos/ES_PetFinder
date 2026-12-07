@@ -12,7 +12,7 @@
 <body>
 
 <header>
-  <a class="brand" href="{% url 'pet:listar_pets' %}" aria-label="PetFinder - Coleira inteligente">
+  <a class="brand" href="{% url 'core:index' %}" aria-label="PetFinder - Coleira inteligente">
     <img
       class="logo"
       src="{% static 'core/img/PetFinder-Logo.png' %}"
@@ -20,7 +20,7 @@
     >
   </a>
 
-  <a class="btn-voltar" id="voltar" href="{% url 'pet:listar_pets' %}">
+  <a class="btn-voltar" id="voltar" href="{% url 'core:index' %}">
     &larr; Voltar ao ambiente
   </a>
 </header>
@@ -66,7 +66,7 @@
 <script>
   // Passa a URL de retorno e o pet inicial selecionados pelo Django para o JS
   window.PETFINDER_CONFIG = {
-    URL_AMBIENTE: "{% url 'pet:listar_pets' %}",
+    URL_AMBIENTE: "{% url 'core:index' %}",
     PET_INICIAL_ID: "{{ pet.id_coleira }}"
   };
 </script>

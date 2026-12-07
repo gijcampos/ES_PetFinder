@@ -33,7 +33,7 @@ header {
   align-items: center;
   padding: 12px clamp(20px, 5vw, 56px);
   background-color: var(--branco);
-  background-image: url("../img/pagina-patinhas-clara.png");
+  background-image: url("/static/core/img/pagina-patinhas-clara.png");
   background-size: cover;
   background-position: top left;
 }
@@ -91,7 +91,7 @@ h1 {
   border-collapse: separate;
   border-spacing: 0 4px;
 }
-.c-acoes { width: 84px; } .c-nome { width: 23%; } .c-idade { width: 10%; }
+.c-acoes { width: 148px; } .c-nome { width: 21%; } .c-idade { width: 9%; }
 .c-raca { width: 11.5%; } .c-especie { width: 13.5%; } .c-coleira { width: 14.5%; } .c-tutor { width: auto; }
 
 th {

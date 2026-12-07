@@ -20,6 +20,11 @@
 
   <main class="pagina">
     <h1>NOVO AGENDAMENTO</h1>
+    <p style="margin-bottom: 14px;">
+      <a href="{% url 'listar_agendamentos' %}" style="color: #fff; text-decoration: underline; font-weight: 500;">
+        &larr; Ver meus agendamentos (reagendar ou cancelar)
+      </a>
+    </p>
 
     {% if messages %}
     <ul class="mensagens" role="status">
@@ -96,9 +101,8 @@
             </div>
           </div>
 
-          <p class="observacao">
-            Segunda a sexta: 08:00 às 18:00 · Sábado: 08:00 às 12:00 · Domingo fechado.
-            Horários fora do funcionamento ficam bloqueados.
+          <p class="observacao" id="observacao-horarios">
+            Os horários exibidos respeitam o expediente cadastrado da clínica e feriados.
           </p>
         </article>
 
@@ -123,6 +127,12 @@
   </main>
 
   {{ ocupados|json_script:"agendamentos-ocupados" }}
+  {{ horarios_clinicas|json_script:"horarios-clinicas" }}
+  <script>
+    window.AGENDAMENTO_CONFIG = {
+      apiHorariosUrl: "{% url 'api_horarios_disponiveis' 0 %}"
+    };
+  </script>
 
   <script src="{% static 'js/agendamento.js' %}"></script>
 </body>

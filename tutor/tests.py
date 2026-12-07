@@ -118,3 +118,19 @@ class ModoForaDaCidadeUnitTest(TestCase):
         )
         self.tutor.refresh_from_db()
         self.assertFalse(self.tutor.modo_fora_cidade)
+
+    def test_login_invalido_exibe_mensagem_de_erro_no_template(self):
+        resp = self.client.post(
+            reverse('tutor:login'),
+            {'email': 'naoexiste@teste.com', 'senha': 'errada123'},
+        )
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, 'E-mail ou senha inválidos.')
+
+    def test_hub_index_exibe_atalhos_notificacao_agendamento_e_historico(self):
+        self._logar(self.usuario.pk)
+        resp = self.client.get(reverse('core:index'))
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, reverse('notificacao:listar'))
+        self.assertContains(resp, reverse('listar_agendamentos'))
+        self.assertContains(resp, reverse('pet:historico_localizacao', args=[self.pet.id_coleira]))
