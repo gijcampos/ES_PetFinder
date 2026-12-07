@@ -175,8 +175,15 @@ def tela_inicial_tutor(request, id_tutor):
 
 def api_localizacao_tempo_real(request, id_coleira):
     pet = get_object_or_404(Pet, pk=id_coleira)
-    
-    dados = obter_status_tempo_real_pet(pet)
+
+    id_usuario = request.session.get('id_usuario')
+    tutor = None
+    if id_usuario:
+        vinculo = PetTutor.objects.filter(id_coleira=pet, id_tutor_id=id_usuario).select_related('id_tutor').first()
+        if vinculo:
+            tutor = vinculo.id_tutor
+
+    dados = obter_status_tempo_real_pet(pet, tutor=tutor)
 
     return JsonResponse(dados)
 
