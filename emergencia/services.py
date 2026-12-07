@@ -84,8 +84,6 @@ def notificar_contatos_emergencia(pet, tutor, ultima_localizacao, distancia_metr
     if not tutor.modo_fora_cidade:
         return False
 
-    contatos = list(ContatoEmergencia.objects.filter(id_tutor=tutor).select_related('id_contato'))
-    if not contatos:
     contatos = (
         ContatoEmergencia.objects.filter(id_tutor=tutor)
         .select_related('id_contato')

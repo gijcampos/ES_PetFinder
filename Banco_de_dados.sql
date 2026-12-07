@@ -60,7 +60,8 @@ CREATE TABLE pet (
   nome       VARCHAR(60) NOT NULL,
   especie    VARCHAR(30),
   raca       VARCHAR(50),
-  idade      TINYINT UNSIGNED
+  idade      TINYINT UNSIGNED,
+  observacao VARCHAR(255)
 );
 
 CREATE TABLE historico_localizacao (
