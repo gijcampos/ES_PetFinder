@@ -1,11 +1,11 @@
 (function () {
   const $ = id => document.getElementById(id);
 
-  // Troque MOCK para false quando o back estiver pronto.
+  // MOCK: true usa dados de teste. false usa a API do app pet (/pet/api/...).
   const URLS = window.PETFINDER_URLS || {};
   const CONFIG = {
-    MOCK: true,
-    API: '/api',
+    MOCK: false,
+    API: '/pet/api',
     INTERVALO_MS: 5000,
     OFFLINE_APOS_S: 30,
     URL_HISTORICO: URLS.historico || '#',
@@ -52,14 +52,38 @@
     ]};
   }
 
+  // Dados reais: GET /pet/api/pets (pets do tutor logado) e
+  // GET /pet/api/localizacao/<id_coleira>/ (última posição de cada pet).
+  async function obterReal(){
+    const r = await fetch(`${CONFIG.API}/pets`);
+    if(!r.ok) throw new Error(r.status);
+    const lista = await r.json();
+    const detalhes = await Promise.all(lista.map(async p => {
+      const x = await fetch(`${CONFIG.API}/localizacao/${encodeURIComponent(p.id)}/`);
+      if(!x.ok) throw new Error(x.status);
+      return x.json();
+    }));
+    const agora = Date.now();
+    let casa = null, raio = 10;
+    const pets = detalhes.map(d => {
+      const e = d.endereco;
+      if(e && !casa){ casa = {lat: e.latitude, lng: e.longitude, endereco: e.texto}; raio = e.raio_metros || raio; }
+      if(!d.tem_localizacao) return {id: d.id_coleira, nome: d.nome, sem_localizacao: true};
+      return {id: d.id_coleira, nome: d.nome, lat: d.latitude, lng: d.longitude,
+              atualizado_em: new Date(agora - (d.segundos_atras || 0) * 1000).toISOString(), ao_vivo: !!d.ao_vivo};
+    });
+    return {casa, raio_m: raio, pets};
+  }
+
   async function obter(){
     if(CONFIG.MOCK){ await new Promise(r => setTimeout(r, 250)); return mockLocalizacoes(); }
-    const r = await fetch(`${CONFIG.API}/localizacoes`); if(!r.ok) throw new Error(r.status); return r.json();
+    return obterReal();
   }
 
   function tratar(d){
     const raio = d.raio_m || 10, agora = Date.now();
     const pets = (d.pets || []).map(p => {
+      if(p.sem_localizacao) return {id: p.id, nome: p.nome, sem: true, aoVivo: false, t: null, dist: null, fora: false, precisao: 3};
       const t = new Date(p.atualizado_em).getTime();
       const aoVivo = typeof p.ao_vivo === 'boolean' ? p.ao_vivo : (agora - t) / 1000 <= CONFIG.OFFLINE_APOS_S;
       const dist = d.casa ? Math.round(distancia(d.casa, p)) : null;
@@ -93,6 +117,7 @@
 
   /* ---------- detalhe do pet selecionado ---------- */
   function textoAtualizacao(p){
+    if(p.sem) return 'Ainda não enviou localização';
     if(!p.aoVivo) return `Última localização conhecida: ${fmtDataHora(p.t)}`;
     const i = fmtIdade(p.t); return i ? `Atualizado ${i}` : `Atualizado em ${fmtDataHora(p.t)}`;
   }
@@ -103,7 +128,7 @@
     if(!p){ box.innerHTML = ''; return; }
     $('hist').href = CONFIG.URL_HISTORICO.replace('ID_PET', encodeURIComponent(p.id));
     const s = statusDe(p), c = dados.casa;
-    const raioTxt = c ? `${p.aoVivo ? '' : 'Última posição: '}${p.fora ? 'fora' : (p.aoVivo ? 'Dentro' : 'dentro')} do raio de ${dados.raio} m · a ${p.dist} m de casa` : '';
+    const raioTxt = (c && !p.sem) ? `${p.aoVivo ? '' : 'Última posição: '}${p.fora ? 'fora' : (p.aoVivo ? 'Dentro' : 'dentro')} do raio de ${dados.raio} m · a ${p.dist} m de casa` : '';
     box.innerHTML = `<h2>${esc(p.nome)}</h2>
       <p class="linha"><span class="badge ${s.cls}">${s.txt}</span><span id="d-atual">${esc(textoAtualizacao(p))}</span></p>
       ${raioTxt ? `<p class="raio-txt${p.fora ? ' fora' : ''}">${esc(raioTxt)}</p>` : ''}
@@ -125,7 +150,8 @@
     if(!c){ limparMapa(); msgMapa('Cadastre seu endereço para ver o raio de ' + dados.raio + ' m e a posição do pet.'); return; }
 
     const p = petSel(), mLng = 111320 * Math.cos(c.lat * Math.PI / 180);
-    const xm = p ? (p.lng - c.lng) * mLng : 0, ym = p ? (p.lat - c.lat) * 111320 : 0;
+    const comPos = p && !p.sem;
+    const xm = comPos ? (p.lng - c.lng) * mLng : 0, ym = comPos ? (p.lat - c.lat) * 111320 : 0;
     const k = Math.round(Math.min(KMAX, (VW/2 - PAD) / Math.max(dados.raio, Math.abs(xm)), (VH/2 - PAD) / Math.max(dados.raio, Math.abs(ym))) * 100) / 100;
     const chave = `${c.lat}|${c.lng}|${dados.raio}|${k}`, cx = VW / 2, cy = VH / 2, r = dados.raio * k;
     let novo = false;
@@ -138,6 +164,7 @@
       marc = $('mapa').querySelector('.marcador'); mapaChave = chave; novo = true;
     }
     if(!p){ marc.style.display = 'none'; msgMapa('Nenhum pet cadastrado'); return; }
+    if(p.sem){ marc.style.display = 'none'; msgMapa('Este pet ainda não enviou localização.'); return; }
     msgMapa('');
     marc.style.display = '';
     const troca = novo || marc.dataset.pet !== String(p.id);

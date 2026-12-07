@@ -41,18 +41,17 @@
         <a class="atalho" href="{% url 'listar_emergencia' usuario.id_usuario %}">
           <strong>Contatos de emergência</strong><span>Quem avisamos se você não puder</span>
         </a>
-        <a class="atalho" href="{% url 'clinica:listar_clinicas' usuario.id_usuario %}">
-          <strong>Clínica veterinária</strong><span>Sua clínica de preferência</span>
+        <a class="atalho" href="{% url 'cadastrar_clinica' usuario.id_usuario %}">
+          <strong>Cadastro de clínica</strong><span>Cadastre sua clínica de preferência</span>
+        </a>
+        <a class="atalho" href="{% url 'listar_clinicas' usuario.id_usuario %}">
+          <strong>Clínicas abertas</strong><span>Veja quais clínicas estão abertas agora</span>
         </a>
         <a class="atalho" href="{% url 'criar_agendamento' %}">
           <strong>Agendamentos</strong><span>Consultas e atendimentos</span>
         </a>
         <a class="atalho" href="{% url 'core:mapa' %}">
           <strong>Histórico de localização</strong><span>O trajeto diário do seu pet</span>
-        </a>
-        {% url 'tutor:listar_tutores' as url_tutores %}
-        <a class="atalho" href="{{ url_tutores|default:'#' }}">
-          <strong>Lista de tutores</strong><span>Tutores cadastrados</span>
         </a>
       </nav>
     </div>
