@@ -27,3 +27,14 @@ class CadastroForm(forms.ModelForm):
         if len(senha) < 8:
             raise forms.ValidationError("A senha deve ter pelo menos 8 caracteres")
         return senha
+
+
+class PerfilForm(CadastroForm):
+    # Na edição a senha é opcional: vazia = manter a atual
+    senha = forms.CharField(max_length=128, widget=forms.PasswordInput, required=False)
+
+    def clean_senha(self):
+        senha = self.cleaned_data.get('senha')
+        if senha and len(senha) < 8:
+            raise forms.ValidationError("A senha deve ter pelo menos 8 caracteres")
+        return senha
