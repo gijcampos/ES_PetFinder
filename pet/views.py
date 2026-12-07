@@ -1,5 +1,7 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.http import JsonResponse
+from django.db import IntegrityError
+from django.db.models import ProtectedError, RestrictedError
 from .models import Pet, PetTutor
 from .forms import PetsForm
 from datetime import date, datetime, timedelta
@@ -12,7 +14,15 @@ from django.views.decorators.http import require_POST
 # ===== LISTAR PETS =====
 
 def listar_pets(request):
-    pets = Pet.objects.all()
+    id_usuario = request.session.get('id_usuario')
+    if not id_usuario:
+        return redirect('tutor:login')
+
+    pets = (
+        Pet.objects.filter(pettutor__id_tutor_id=id_usuario)
+        .prefetch_related('pettutor_set__id_tutor__id_tutor')
+        .distinct()
+    )
     return render(request, 'pet/listar_pets.html', {'pets': pets})
 
 # ===== CADASTRO DE PETS =====
@@ -26,9 +36,6 @@ def cadastrar_pets(request):
     if request.method == 'POST':
         dados = request.POST.copy()
         dados['tutor'] = id_usuario
-        # O tutor é o usuário logado (o HTML não envia esse campo)
-        if not dados.get('tutor') and request.session.get('id_usuario'):
-            dados['tutor'] = request.session['id_usuario']
         form = PetsForm(dados)
 
         if form.is_valid():
@@ -43,17 +50,23 @@ def cadastrar_pets(request):
 # ===== EDIÇÃO DE PETS =====
 
 def editar_pets(request, id):
+    id_usuario = request.session.get('id_usuario')
+    if not id_usuario:
+        return redirect('tutor:login')
+
     pets = get_object_or_404(Pet, pk=id)
+    if not PetTutor.objects.filter(id_coleira=pets, id_tutor_id=id_usuario).exists():
+        messages.error(request, "Você não tem permissão para editar este pet.")
+        return redirect('pet:listar_pets')
 
     if request.method == 'POST':
         dados = request.POST.copy()
-        # O tutor é o usuário logado (o HTML não envia esse campo)
-        if not dados.get('tutor') and request.session.get('id_usuario'):
-            dados['tutor'] = request.session['id_usuario']
+        dados['tutor'] = id_usuario
         form = PetsForm(dados, instance=pets)
 
         if form.is_valid():
             form.save()
+            messages.success(request, "Pet atualizado com sucesso!")
             return redirect('pet:listar_pets')
 
     else:
@@ -64,10 +77,24 @@ def editar_pets(request, id):
 # ===== EXCLUSÃO DE PETS =====
 
 def excluir_pets(request, id):
+    id_usuario = request.session.get('id_usuario')
+    if not id_usuario:
+        return redirect('tutor:login')
+
     pets = get_object_or_404(Pet, pk=id)
+    if not PetTutor.objects.filter(id_coleira=pets, id_tutor_id=id_usuario).exists():
+        messages.error(request, "Você não tem permissão para excluir este pet.")
+        return redirect('pet:listar_pets')
 
     if request.method == 'POST':
-        pets.delete()
+        try:
+            pets.delete()
+            messages.success(request, "Pet excluído com sucesso!")
+        except (RestrictedError, ProtectedError, IntegrityError):
+            messages.error(
+                request,
+                "Não foi possível excluir este pet pois existem agendamentos ou notificações vinculados a ele.",
+            )
         return redirect('pet:listar_pets')
 
     return redirect('pet:listar_pets')  # a confirmação é o modal de listar_pets

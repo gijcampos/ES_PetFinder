@@ -1,0 +1,66 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PetFinder | Notificações</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'core/css/index.css' %}">
+</head>
+<body>
+  <header class="topo">
+    <a href="{% url 'core:index' %}" aria-label="PetFinder - voltar ao início">
+      <img class="logo" src="{% static 'core/img/PetFinder-Logo.png' %}" alt="PetFinder">
+    </a>
+  </header>
+
+  <main class="pagina">
+    <div class="barra">
+      <h1>Notificações ({{ total_nao_lidas }} não lida{{ total_nao_lidas|pluralize }})</h1>
+      <div>
+        <a class="botao" href="{% url 'core:index' %}">Voltar</a>
+        {% if total_nao_lidas %}
+        <form method="post" action="{% url 'notificacao:marcar_todas_lidas' %}" style="display:inline;">
+          {% csrf_token %}
+          <button type="submit" class="botao">Marcar todas como lidas</button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+
+    <div style="margin-bottom: 16px;">
+      {% if apenas_nao_lidas %}
+      <a href="{% url 'notificacao:listar' %}">Ver todas</a>
+      {% else %}
+      <a href="{% url 'notificacao:listar' %}?nao_lidas=1">Ver apenas não lidas</a>
+      {% endif %}
+    </div>
+
+    <section class="cartao">
+      {% if notificacoes %}
+      <ul style="list-style:none; padding:0;">
+        {% for n in notificacoes %}
+        <li style="padding: 12px 0; border-bottom: 1px solid #ddd;">
+          <strong>[{{ n.tipo }}]</strong>
+          {% if not n.lida %}<span>(Nova)</span>{% endif %}<br>
+          <span>{{ n.mensagem }}</span><br>
+          <small>{{ n.data_hora|date:"d/m/Y H:i" }}</small>
+          {% if not n.lida %}
+          <form method="post" action="{% url 'notificacao:marcar_lida' n.id_notificacao %}" style="margin-top:6px;">
+            {% csrf_token %}
+            <button type="submit">Marcar como lida</button>
+          </form>
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p>Nenhuma notificação encontrada.</p>
+      {% endif %}
+    </section>
+  </main>
+</body>
+</html>

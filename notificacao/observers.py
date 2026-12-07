@@ -1,4 +1,5 @@
 from typing import Any
+from django.conf import settings
 from django.core.mail import send_mail
 from django.utils import timezone
 from core.observers import Observer
@@ -16,6 +17,12 @@ class NotificacaoBancoObserver(Observer):
         tutor = dados["tutor"]
         usuario = tutor.id_tutor
         agora = dados.get("agora", timezone.now())
+        historico = dados.get("historico_recente")
+        hora_local = (
+            timezone.localtime(historico.data_hora).strftime("%d/%m/%Y %H:%M")
+            if historico
+            else timezone.localtime(agora).strftime("%d/%m/%Y %H:%M")
+        )
 
         if evento == "PERDA_SINAL_GPS":
             Notificacao.objects.create(
@@ -24,17 +31,18 @@ class NotificacaoBancoObserver(Observer):
                 id_coleira=pet,
                 tipo=Notificacao.Tipo.AVISO_CONTATO,
                 data_hora=agora,
-                mensagem=f"Perda de sinal GPS detectada para o pet {pet.nome}.",
+                mensagem=f"Perda de sinal GPS detectada para o pet {pet.nome} (último sinal: {hora_local}).",
                 lida=False,
             )
         elif evento == "SAIDA_RAIO":
+            coord = f" (Lat {historico.latitude}, Lon {historico.longitude})" if historico else ""
             Notificacao.objects.create(
                 id_usuario=usuario,
                 id_tutor_origem=tutor,
                 id_coleira=pet,
                 tipo=Notificacao.Tipo.SAIDA_RAIO,
                 data_hora=agora,
-                mensagem=f"Pet {pet.nome} saiu do raio de 10m.",
+                mensagem=f"Pet {pet.nome} saiu do raio de 10m às {hora_local}{coord}.",
                 lida=False,
             )
         elif evento == "RETORNO_RAIO":
@@ -44,7 +52,7 @@ class NotificacaoBancoObserver(Observer):
                 id_coleira=pet,
                 tipo=Notificacao.Tipo.SAIDA_RAIO,
                 data_hora=agora,
-                mensagem=f"Pet {pet.nome} retornou para dentro do raio de 10m.",
+                mensagem=f"Pet {pet.nome} retornou para dentro do raio de 10m às {hora_local}.",
                 lida=False,
             )
 
@@ -59,6 +67,7 @@ class EmailAlertaObserver(Observer):
         tutor = dados["tutor"]
         usuario = tutor.id_tutor
         historico = dados["historico_recente"]
+        data_local = timezone.localtime(historico.data_hora)
 
         if evento == "PERDA_SINAL_GPS":
             assunto = "[Alerta] Possível perda de sinal GPS do pet"
@@ -66,7 +75,7 @@ class EmailAlertaObserver(Observer):
                 f"Olá {usuario.nome},\n\n"
                 f"Aviso importante da equipe PetFinder:\n"
                 f"Não recebemos atualizações de localização do pet {pet.nome} "
-                f"desde {historico.data_hora.strftime('%d/%m/%Y às %H:%M')}.\n"
+                f"desde {data_local.strftime('%d/%m/%Y às %H:%M')}.\n"
                 f"Pode haver perda de sinal GPS na coleira. Verifique o dispositivo!"
             )
         elif evento == "SAIDA_RAIO":
@@ -76,7 +85,7 @@ class EmailAlertaObserver(Observer):
                 f"A equipe PetFinder gostaria de te notificar que o seu pet:\n"
                 f"- Nome do pet: {pet.nome}\n"
                 f"- ID do pet: {pet.id_coleira}\n"
-                f"- Horário: {historico.data_hora.strftime('%d/%m/%Y às %H:%M')}\n"
+                f"- Horário: {data_local.strftime('%d/%m/%Y às %H:%M')}\n"
                 f"- Localização atual: Lat {historico.latitude}, Lon {historico.longitude}\n\n"
                 f"Saiu do seu endereço favoritado! Ele está a mais de 10m do raio da residência.\n"
                 f"Fique atenta(o)!"
@@ -86,7 +95,7 @@ class EmailAlertaObserver(Observer):
             mensagem = (
                 f"Olá {usuario.nome},\n\n"
                 f"Boas notícias! O seu pet {pet.nome} retornou para dentro do raio de segurança de 10 metros "
-                f"do endereço cadastrado às {historico.data_hora.strftime('%H:%M')}.\n"
+                f"do endereço cadastrado às {data_local.strftime('%H:%M')}.\n"
                 f"Ele está seguro!"
             )
         else:
@@ -95,7 +104,7 @@ class EmailAlertaObserver(Observer):
         send_mail(
             subject=assunto,
             message=mensagem,
-            from_email="petfinder@gmail.com",
+            from_email=getattr(settings, "DEFAULT_FROM_EMAIL", "petfinder@gmail.com"),
             recipient_list=[usuario.email],
             fail_silently=False,
         )
