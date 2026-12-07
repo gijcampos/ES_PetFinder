@@ -174,3 +174,44 @@ def obter_status_tempo_real_pet(pet, tutor=None, raio_seguro_metros: int = 10):
         "dentro_raio": dentro_raio,
         "endereco": endereco_info,
     }
+class LocalizacaoInvalida(ValueError):
+    """Latitude ou longitude ausente, não numérica ou fora do intervalo."""
+
+
+def _coordenada(valor, limite, nome):
+    try:
+        numero = Decimal(str(valor).strip().replace(',', '.'))
+    except (InvalidOperation, ValueError):
+        raise LocalizacaoInvalida(f'{nome} inválida.')
+    if not numero.is_finite() or abs(numero) > limite:
+        raise LocalizacaoInvalida(f'{nome} fora do intervalo permitido.')
+    return numero.quantize(Decimal('0.000001'))  # a coluna guarda 6 casas decimais
+
+
+def registrar_localizacao(pet, latitude, longitude, agora=None):
+    """Grava a posição do pet e dispara a checagem de alertas (HU007/HU011)."""
+    lat = _coordenada(latitude, 90, 'Latitude')
+    lon = _coordenada(longitude, 180, 'Longitude')
+
+    registro = HistoricoLocalizacao.objects.create(
+        id_coleira=pet,
+        data_hora=agora or timezone.now(),
+        latitude=lat,
+        longitude=lon,
+    )
+    _verificar_alertas(pet)
+    return registro
+
+
+def _verificar_alertas(pet):
+    """Roda o monitoramento para cada tutor do pet que tenha endereço com coordenadas."""
+    for vinculo in PetTutor.objects.filter(id_coleira=pet).select_related('id_tutor'):
+        tutor = vinculo.id_tutor
+        casa = obter_endereco_base_pet(pet, tutor=tutor)
+        if not casa:
+            continue
+        try:
+            processar_monitoramento_pet(pet, tutor, float(casa.latitude), float(casa.longitude))
+        except Exception:
+            # Falha de e-mail etc. não pode perder a localização, que já foi gravada.
+            logger.exception('Falha ao processar alertas do pet %s', pet.pk)
