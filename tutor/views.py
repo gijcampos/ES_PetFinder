@@ -1,4 +1,5 @@
 from django.shortcuts import render, redirect, get_object_or_404
+from django.db import transaction
 from django.contrib.auth.hashers import make_password, check_password
 from django.contrib import messages
 from .models import Usuario, Tutor
@@ -11,9 +12,11 @@ def cadastro(request):
     if request.method == 'POST':
         form = CadastroForm(request.POST)
         if form.is_valid():
-            usuario = form.save(commit=False)
-            usuario.senha_hash = make_password(form.cleaned_data['senha'])
-            usuario.save()
+            with transaction.atomic():
+                usuario = form.save(commit=False)
+                usuario.senha_hash = make_password(form.cleaned_data['senha'])
+                usuario.save()
+                Tutor.objects.get_or_create(id_tutor=usuario)
             return redirect('tutor:login')
     else:
         form = CadastroForm()

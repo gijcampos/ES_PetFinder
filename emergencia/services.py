@@ -7,21 +7,23 @@ def notificar_contatos_emergencia(pet, tutor, ultima_localizacao, distancia_metr
     if not tutor.modo_fora_cidade:
         return False
 
-    contatos = ContatoEmergencia.objects.filter(id_tutor=tutor)
+    contatos = ContatoEmergencia.objects.filter(id_tutor=tutor).select_related('id_contato')
     if not contatos.exists():
         return False
 
     # Monta link do Google Maps com a última coordenada
     link_mapa = f"https://www.google.com/maps?q={ultima_localizacao.latitude},{ultima_localizacao.longitude}"
-    telefone_tutor = getattr(tutor, 'telefone', 'Não informado')
+    telefone_tutor = getattr(tutor.id_tutor, 'telefone', None) or 'Não informado'
+    from_email = getattr(settings, 'DEFAULT_FROM_EMAIL', 'petfinder@gmail.com')
 
     for contato in contatos:
-        if not contato.email:
+        usuario_contato = contato.id_contato
+        if not usuario_contato.email:
             continue
 
         assunto = "Contato de emergência - o pet saiu do endereço cadastrado!"
         mensagem = (
-            f"Olá {contato.nome},\n\n"
+            f"Olá {usuario_contato.nome},\n\n"
             f"A equipe PetFinder gostaria de te notificar que o pet que você é contato de emergência:\n\n"
             f"Nome do pet: {pet.nome}\n"
             f"ID do pet: {pet.id_coleira}\n"
@@ -34,8 +36,8 @@ def notificar_contatos_emergencia(pet, tutor, ultima_localizacao, distancia_metr
         send_mail(
             subject=assunto,
             message=mensagem,
-            from_email=settings.DEFAULT_FROM_EMAIL,
-            recipient_list=[contato.email],
+            from_email=from_email,
+            recipient_list=[usuario_contato.email],
             fail_silently=False,
         )
     return True

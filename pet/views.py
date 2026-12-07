@@ -1,4 +1,5 @@
 from django.shortcuts import render, redirect, get_object_or_404
+from django.http import JsonResponse
 from .models import Pet, PetTutor
 from .forms import PetsForm
 from datetime import date, datetime, timedelta
@@ -33,7 +34,6 @@ def cadastrar_pets(request):
         if form.is_valid():
             form.save()
             messages.success(request, "Pet cadastrado com sucesso!")
-            return redirect("cadastrar_pets")  # --> trocar por "listar_pets" quando existir a tela de listagem
             return redirect('pet:listar_pets')
 
     else:
@@ -70,7 +70,7 @@ def excluir_pets(request, id):
         pets.delete()
         return redirect('pet:listar_pets')
 
-    return render(request, 'pet/excluir_pets.html', {'pets': pets})
+    return redirect('pet:listar_pets')  # a confirmação é o modal de listar_pets
 
 # ===== HISTORICO DE LOCALIZAÇÃO =====
 

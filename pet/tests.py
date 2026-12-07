@@ -192,6 +192,7 @@ class PetViewsAndApisUnitTest(TestCase):
 
     @patch("pet.views.render", return_value=HttpResponse("OK"))
     def test_cadastrar_pets_get_e_post_valido(self, mock_render):
+        self._autenticar_sessao(self.usuario.pk)
         url = reverse("pet:cadastrar_pets")
 
         resp_get = self.client.get(url)
@@ -232,12 +233,11 @@ class PetViewsAndApisUnitTest(TestCase):
         self.assertEqual(self.pet.nome, "Thor Atualizado")
         self.assertEqual(self.pet.idade, 5)
 
-    @patch("pet.views.render", return_value=HttpResponse("OK"))
-    def test_excluir_pets_get_e_post(self, mock_render):
+    def test_excluir_pets_get_e_post(self):
         url = reverse("pet:excluir_pets", args=[self.pet.id_coleira])
 
         resp_get = self.client.get(url)
-        self.assertEqual(resp_get.status_code, 200)
+        self.assertRedirects(resp_get, reverse("pet:listar_pets"), fetch_redirect_response=False)
 
         resp_post = self.client.post(url)
         self.assertRedirects(resp_post, reverse("pet:listar_pets"), fetch_redirect_response=False)

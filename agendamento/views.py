@@ -46,6 +46,8 @@ def criar_agendamento(request):
             
             # O input type="datetime-local" do HTML costuma enviar no formato com "T"
             data_hora = datetime.strptime(data_hora_str, '%Y-%m-%dT%H:%M')
+            if timezone.is_naive(data_hora):
+                data_hora = timezone.make_aware(data_hora)
             
             hora = data_hora.hour
             dia_semana = data_hora.weekday() 
@@ -99,4 +101,4 @@ def cancelar_agendamento(request, id_agendamento):
         
         messages.success(request, 'Agendamento cancelado com sucesso.')
 
-        return redirect('core:index')
+    return redirect('core:index')

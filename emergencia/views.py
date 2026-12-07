@@ -39,9 +39,8 @@ def excluir(request, id_tutor, id_contato):
 
     if request.method == 'POST':
         contato.delete()
-        return redirect('listar_emergencia', id_tutor=id_tutor)
 
-    return render(request, 'emergencia/excluir.html', {'contato': contato})  # --> CRIAR ESSE HTML
+    return redirect('listar_emergencia', id_tutor=id_tutor)
 
 
 def listar(request, id_tutor):
