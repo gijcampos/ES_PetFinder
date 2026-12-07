@@ -1,0 +1,103 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PetFinder | Pet encontrado — {{ pet.nome }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/pet.css' %}">
+</head>
+<body>
+  <header>
+    <img class="logo" src="{% static 'img/PetFinder-Logo.png' %}" alt="PetFinder - Coleira inteligente"
+         onerror="this.style.display='none'">
+  </header>
+
+  <main>
+    <section class="cartao" aria-labelledby="titulo-pet">
+      <h1 id="titulo-pet">Você encontrou {{ pet.nome }}!</h1>
+      <p>Obrigado por escanear a coleira. Use os dados abaixo para falar com o tutor e envie sua localização para ajudar no reencontro.</p>
+
+      <div style="margin: 16px 0;">
+        <h2>Dados do pet</h2>
+        <p><strong>Nome:</strong> {{ pet.nome }}</p>
+        <p><strong>Espécie:</strong> {{ pet.especie|default:"Não informada" }}</p>
+        <p><strong>Raça:</strong> {{ pet.raca|default:"Não informada" }}</p>
+        <p><strong>ID da coleira:</strong> #{{ pet.id_coleira }}</p>
+      </div>
+
+      <div style="margin: 16px 0;">
+        <h2>Contato do tutor</h2>
+        {% if tutores %}
+        <ul style="list-style:none; padding:0;">
+          {% for tutor in tutores %}
+          <li style="margin-bottom: 8px;">
+            <strong>{{ tutor.nome }}</strong> —
+            <a href="tel:{{ tutor.telefone }}">{{ tutor.telefone }}</a>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p>Nenhum tutor vinculado a esta coleira.</p>
+        {% endif %}
+      </div>
+
+      <div style="margin-top: 20px;">
+        <button type="button" id="btn-enviar-localizacao" class="salvar">
+          Enviar localização atual
+        </button>
+        <p id="status-localizacao" role="status" style="margin-top: 10px;"></p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const btn = document.getElementById("btn-enviar-localizacao");
+      const status = document.getElementById("status-localizacao");
+      const endpoint = "{% url 'pet:registrar_localizacao_pet' pet.id_coleira %}";
+
+      async function enviarCoordenadas(latitude, longitude) {
+        status.textContent = "Enviando localização...";
+        try {
+          const resp = await fetch(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ latitude, longitude })
+          });
+          const dados = await resp.json();
+          if (resp.ok && dados.ok) {
+            status.textContent = dados.mensagem || "Localização enviada. Obrigado por ajudar!";
+          } else {
+            status.textContent = dados.erro || "Não foi possível enviar a localização.";
+          }
+        } catch (e) {
+          status.textContent = "Erro de conexão ao enviar localização. Tente novamente.";
+        } finally {
+          btn.disabled = false;
+        }
+      }
+
+      btn.addEventListener("click", () => {
+        if (!navigator.geolocation) {
+          status.textContent = "Seu navegador não suporta geolocalização.";
+          return;
+        }
+        btn.disabled = true;
+        status.textContent = "Obtendo sua localização...";
+        navigator.geolocation.getCurrentPosition(
+          (pos) => enviarCoordenadas(pos.coords.latitude, pos.coords.longitude),
+          () => {
+            btn.disabled = false;
+            status.textContent = "Permita o acesso à localização no navegador para avisar o tutor.";
+          },
+          { enableHighAccuracy: true, timeout: 10000 }
+        );
+      });
+    })();
+  </script>
+</body>
+</html>
