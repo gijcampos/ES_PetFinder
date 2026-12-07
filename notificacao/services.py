@@ -59,7 +59,8 @@ def processar_monitoramento_pet(pet, tutor, endereco_tutor_lat, endereco_tutor_l
     if historico_recente.data_hora < limiar_perda_sinal:
         ultima_alerta_gps = Notificacao.objects.filter(
             id_coleira=pet,
-            tipo=Notificacao.Tipo.AVISO_CONTATO
+            id_usuario=tutor.id_tutor,
+            tipo=Notificacao.Tipo.AVISO_CONTATO,
         ).order_by('-data_hora').first()
 
         if not ultima_alerta_gps or (agora - ultima_alerta_gps.data_hora) > timedelta(hours=24):
