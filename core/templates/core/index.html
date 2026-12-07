@@ -41,10 +41,10 @@
         <a class="atalho" href="{% url 'listar_emergencia' usuario.id_usuario %}">
           <strong>Contatos de emergência</strong><span>Quem avisamos se você não puder</span>
         </a>
-        <a class="atalho" href="{% url 'cadastrar_clinica' usuario.id_usuario %}">
+        <a class="atalho" href="{% url 'clinica:cadastrar_clinica' usuario.id_usuario %}">
           <strong>Cadastro de clínica</strong><span>Cadastre sua clínica de preferência</span>
         </a>
-        <a class="atalho" href="{% url 'listar_clinicas' usuario.id_usuario %}">
+        <a class="atalho" href="{% url 'clinica:listar_clinicas' usuario.id_usuario %}">
           <strong>Clínicas abertas</strong><span>Veja quais clínicas estão abertas agora</span>
         </a>
         <a class="atalho" href="{% url 'criar_agendamento' %}">
