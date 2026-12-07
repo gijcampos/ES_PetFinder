@@ -24,7 +24,7 @@ def cadastro(request, id_tutor):
         if form.is_valid():
             clinica = form.save()  # também grava os horários de funcionamento
             _atualizar_favorita(tutor, clinica, form.cleaned_data.get('preferida'))
-            return redirect('clinica:listar_clinicas', id_tutor=tutor.pk)
+            return redirect('core:index')
     else:
         form = ClinicaForm()
 

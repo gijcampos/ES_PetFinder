@@ -14,6 +14,8 @@ def cadastro(request):
             usuario = form.save(commit=False)
             usuario.senha_hash = make_password(form.cleaned_data['senha'])
             usuario.save()
+            # Todo usuário cadastrado por esta tela é um tutor
+            Tutor.objects.get_or_create(id_tutor=usuario)
             return redirect('tutor:login')
     else:
         form = CadastroForm()
@@ -30,6 +32,8 @@ def login_view(request):
         usuario = Usuario.objects.filter(email=email).first()
 
         if usuario and check_password(senha, usuario.senha_hash):
+            # Garante o registro de tutor (usuários cadastrados antes dessa correção não tinham)
+            Tutor.objects.get_or_create(id_tutor=usuario)
             request.session['id_usuario'] = usuario.id_usuario
             return redirect('core:index')
         else:
