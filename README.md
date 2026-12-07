@@ -107,7 +107,8 @@ docker compose exec db mysql -uroot -proot coleira_pet --default-character-set=u
 
 - Cada pessoa tem o seu banco local; os dados não são compartilhados entre máquinas.
 
-<!-- PREENCHER: diagrama do banco (Banco_de_dados.drawio exportado como imagem). -->
+<img width="2843" height="2136" alt="diagrama_banco" src="https://github.com/user-attachments/assets/f503dd99-cde7-4ff2-b1a0-99506af84ae6" />
+
 
 ## 5. Funcionalidades e histórias de usuário
 
