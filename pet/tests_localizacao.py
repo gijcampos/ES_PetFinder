@@ -182,7 +182,14 @@ class LocalizacaoColeiraPublicaTest(TestCase):
         )
         self.assertEqual(resp.status_code, 201)
         self.assertEqual(HistoricoLocalizacao.objects.count(), 1)
-        self.assertEqual(Notificacao.objects.filter(id_coleira=self.pet).count(), 1)
+        self.assertEqual(
+            Notificacao.objects.filter(id_coleira=self.pet, tipo=Notificacao.Tipo.SAIDA_RAIO).count(),
+            1,
+        )
+        self.assertEqual(
+            Notificacao.objects.filter(id_coleira=self.pet, tipo=Notificacao.Tipo.AVISO_CONTATO).count(),
+            1,
+        )
 
         # Deve ter enviado e-mail para a tutora (HU007) e para o contato de emergência (HU011)
         destinatarios = [dest for email in mail.outbox for dest in email.to]
