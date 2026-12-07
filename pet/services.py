@@ -3,6 +3,11 @@ from datetime import date
 from .models import HistoricoLocalizacao, PetTutor
 from endereco.models import Endereco
 from django.utils import timezone
+import logging
+from decimal import Decimal, InvalidOperation
+from notificacao.services import processar_monitoramento_pet
+
+logger = logging.getLogger(__name__)
 
 RAIO_SEGURO_PADRAO_METROS = 100
 
