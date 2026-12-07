@@ -1,0 +1,109 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Novo agendamento | PetFinder</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/agendamento.css' %}">
+</head>
+<body>
+  <header class="topo">
+    <a href="{% url 'core:index' %}" aria-label="PetFinder - voltar ao início">
+      <img class="logo" src="{% static 'core/img/PetFinder-Logo.png' %}" alt="PetFinder - Coleira Inteligente">
+    </a>
+  </header>
+
+  <main class="pagina">
+    <h1>NOVO AGENDAMENTO</h1>
+
+    {% if messages %}
+    <ul class="mensagens" role="status">
+      {% for m in messages %}<li class="{{ m.tags }}">{{ m }}</li>{% endfor %}
+    </ul>
+    {% endif %}
+
+    <form id="form-agendamento" method="post" action="{% url 'criar_agendamento' %}">
+      {% csrf_token %}
+      <input type="hidden" name="id_tutor" value="{{ id_tutor }}">
+      <input type="hidden" name="tipo_atendimento" id="tipo_atendimento" value="consulta">
+      <input type="hidden" name="data_hora" id="data_hora" value="">
+
+      <section class="conteudo">
+        <article class="painel">
+          <h2>Atendimento</h2>
+
+          <div class="campo campo-pet">
+            <label for="pet">Pet</label>
+            {% if pets %}
+            <select id="pet" name="id_coleira" required>
+              {% for pet in pets %}
+              <option value="{{ pet.id_coleira }}">{{ pet.nome }}</option>
+              {% endfor %}
+            </select>
+            {% else %}
+            <p class="sem-pets">Você ainda não tem pets cadastrados. <a href="{% url 'pet:cadastrar_pets' %}">Cadastrar pet</a></p>
+            <select id="pet" name="id_coleira" required disabled></select>
+            {% endif %}
+          </div>
+
+          <div class="campo campo-pet">
+            <label for="clinica">Clínica</label>
+            {% if clinicas %}
+            <select id="clinica" name="id_clinica" required>
+              {% for c in clinicas %}
+              <option value="{{ c.id_clinica }}">{{ c.nome }}</option>
+              {% endfor %}
+            </select>
+            {% else %}
+            <p class="sem-pets">Nenhuma clínica cadastrada. <a href="{% url 'clinica:cadastrar_clinica' id_tutor %}">Cadastrar clínica</a></p>
+            <select id="clinica" name="id_clinica" required disabled></select>
+            {% endif %}
+          </div>
+
+          <fieldset class="campo-tipo">
+            <legend>Tipo de atendimento</legend>
+            <div class="opcoes-tipo">
+              <button class="tipo-btn selecionado" type="button" data-tipo="consulta">Consulta</button>
+              <button class="tipo-btn" type="button" data-tipo="vacina">Vacina</button>
+              <button class="tipo-btn" type="button" data-tipo="exame">Exame</button>
+            </div>
+          </fieldset>
+
+          <div class="campo campo-data">
+            <label>Data</label>
+            <div class="seletor-data">
+              <button class="navegar-data" id="dia-anterior" type="button" aria-label="Dia anterior">&lt;</button>
+              <div class="data-atual"><span aria-hidden="true">🗓️</span><strong id="data-formatada"></strong></div>
+              <button class="navegar-data" id="proximo-dia" type="button" aria-label="Próximo dia">&gt;</button>
+            </div>
+          </div>
+
+          <p class="observacao">Segunda a sexta: 08:00 às 18:00 · Sábado: 08:00 às 12:00 · Domingo fechado. Horários fora do funcionamento ficam bloqueados.</p>
+        </article>
+
+        <article class="painel painel-horarios">
+          <h2 id="titulo-horarios">Horários</h2>
+          <div class="grade-horarios" id="grade-horarios" aria-label="Horários disponíveis"></div>
+
+          <div class="legenda">
+            <span><i class="cor disponivel"></i>Disponível</span>
+            <span><i class="cor ocupado"></i>Ocupado</span>
+            <span><i class="cor bloqueado"></i>Fora do funcionamento</span>
+          </div>
+
+          <div class="acoes">
+            <a class="btn-cancelar" id="cancelar" href="{% url 'core:index' %}">Cancelar</a>
+            <button class="btn-confirmar" id="confirmar" type="submit">Confirmar agendamento</button>
+          </div>
+        </article>
+      </section>
+    </form>
+  </main>
+
+  {{ ocupados|json_script:"agendamentos-ocupados" }}
+  <script src="{% static 'js/agendamento.js' %}"></script>
+</body>
+</html>
