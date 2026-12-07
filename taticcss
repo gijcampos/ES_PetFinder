@@ -1,4 +1,4 @@
-[35mclinica/templates/clinica/cadastro_clinica.html[m[36m:[m[32m1[m[36m:[m{% load [1;31mstatic[m %}
+ache e conserte o botão[35mclinica/templates/clinica/cadastro_clinica.html[m[36m:[m[32m1[m[36m:[m{% load [1;31mstatic[m %}
 [35mclinica/templates/clinica/cadastro_clinica.html[m[36m:[m[32m9[m[36m:[m  <link rel="preconnect" href="https://fonts.g[1;31mstatic[m.com" crossorigin>
 [35mclinica/templates/clinica/cadastro_clinica.html[m[36m:[m[32m11[m[36m:[m  <link rel="stylesheet" href="{% [1;31mstatic[m 'css/cadastrar_clinica.css' %}">
 [35mclinica/templates/clinica/cadastro_clinica.html[m[36m:[m[32m16[m[36m:[m  <a href="{% [1;31murl '[mcore:index' %}" aria-label="PetFinder - voltar ao início">
