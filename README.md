@@ -1,25 +1,47 @@
 # PetFinder
+Projeto de Engenharia de Software (UTFPR): coleira inteligente híbrida (NFC + QR Code) para identificação e localização de pets, sem aplicativo e sem mensalidade. Qualquer pessoa que encontrar o pet escaneia a coleira, vê o contato do tutor e envia sua localização.
 
-Projeto de Engenharia de Software que envolve a aplicação de uma coleira inteligente pra monitoramento de pets.
+## Equipe
+- Giovana Campos
+- Eliseu Camargo
+- Thais Santos
+- João Alberto
 
-A proposta é uma coleira híbrida de identificação e localização, que combina tecnologia NFC e QR Code a um custo acessível e sem mensalidade:
+## Sumário
 
-Qualquer pessoa pode se aproximar da coleira e escanear o código pode acessar as informações do tutor e enviar sua localização, sem necessidade de aplicativos.
+1. [Stack e arquitetura](#1-stack-e-arquitetura)
+2. [Como rodar (Docker)](#2-como-rodar-docker)
+3. [Como rodar sem Docker](#3-como-rodar-sem-docker-opcional)
+4. [Banco de dados](#4-banco-de-dados)
+5. [Funcionalidades e histórias de usuário](#5-funcionalidades-e-histórias-de-usuário)
+6. [Padrão de projeto: Observer](#6-padrão-de-projeto-observer)
+7. [Testes](#7-testes)
+8. [Rotas principais](#8-rotas-principais)
+9. [Configuração de e-mail](#9-configuração-de-e-mail)
+10. [Fluxo de trabalho no GitHub](#10-fluxo-de-trabalho-no-github)
+11. [Recomendações para o front](#11-recomendações-para-o-front)
+12. [Decisões de projeto e limitações](#12-decisões-de-projeto-e-limitações)
 
 ---
 
-A equipe é composto por:
+## 1. Stack e arquitetura
 
-- Giovana Campos: gcampos.2025@alunos.utfpr.edu.br
-- Eliseu Camargo: eliseucamargo@alunos.utfpr.edu.br
-- Thais Santos: thaissantos.1997@alunos.utfpr.edu.br
-- João Alberto: joaotrassi@alunos.utfpr.edu.br
+| Camada | Tecnologia |
+|---|---|
+| Linguagem / framework | Python 3.14 / Django 6.1 (templates renderizados no servidor) |
+| Banco de dados | MySQL (driver PyMySQL) |
+| Front | HTML, CSS e JavaScript por app (`templates/` e `static/`) |
+| Infraestrutura | Docker e Docker Compose |
+| Testes | Django TestCase (unitários) e Playwright (E2E, opcional) |
 
----
+Organização em apps Django: `tutor`, `pet`, `endereco`, `emergencia`, `clinica`, `agendamento`, `notificacao` e `core` (tela principal e classes compartilhadas).
 
-# Como testar o projeto (Docker)
+Regras de negócio ficam em `services.py` de cada app, e as views só tratam requisição e resposta.
 
-## Iniciar o servidor
+
+## 2. Como rodar (Docker)
+
+# Iniciar o servidor
 Antes de qualquer coisa é necessário que o docker esteja instalado em sua maquina: 
 
 www.docker.com/products/docker-desktop/
@@ -47,41 +69,190 @@ Você será direcionado para a tela de login caso não esteja autenticado. Exist
 
 Para parar o servidor, use `Ctrl+C` no terminal. Para derrubar os containers, use `docker compose down`.
 
-## Ver as alterações no navegador
+```bash
+docker compose up --build
+```
 
-O `docker-compose.yml` monta a pasta do projeto dentro do container (`volumes: - .:/app`). Na prática, o container enxerga os arquivos do seu VS Code em tempo real, e **não é preciso rodar o `--build` a cada alteração**:
+Acesse `http://localhost:8081`. Usuário de teste: `tutor@teste.com` / `teste1234`.
 
-| O que você mudou | O que fazer |
-|---|---|
-| HTML, CSS, JavaScript ou imagens | Salvar o arquivo e atualizar o navegador com `Ctrl+F5` (limpa o cache) |
-| Arquivos `.py` (views, forms, urls) | Salvar o arquivo. O servidor reinicia sozinho; depois, atualizar o navegador |
-| `requirements.txt` ou `Dockerfile` | `docker compose up --build` |
-| `Banco_de_dados.sql` | Recriar o banco (veja abaixo) |
+## 3. Como rodar sem Docker (opcional)
 
-Se o servidor não atualizar sozinho depois de salvar, pare com `Ctrl+C` e rode `docker compose up --build` de novo, que sempre funciona.
+```bash
+python -m venv venv
+venv\Scripts\Activate.ps1          # Windows (PowerShell)
+pip install -r requirements.txt
+docker compose up db -d            # sobe só o MySQL
+python manage.py runserver
+```
 
-## Banco de dados
+- Variáveis de ambiente / `.env`: <!-- PREENCHER: host, porta, usuário e senha do banco -->
+- Se o PowerShell bloquear a ativação do venv: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
 
-O arquivo `Banco_de_dados.sql` só é executado quando o banco é criado pela primeira vez. Se ele for alterado, o banco antigo **não** é atualizado sozinho. Para recriar o banco a partir do arquivo:
+## 4. Banco de dados
+
+- O esquema está em `Banco_de_dados.sql`, executado **uma única vez**, quando o banco é criado.
+- Os models usam `managed = False`, então o Django **não** cria nem altera tabelas: qualquer mudança de coluna deve ser feita no `.sql`.
+- Para recriar o banco depois de alterar o `.sql` (apaga os dados):
 
 ```bash
 docker compose down -v
 docker compose up --build
 ```
 
-O `-v` apaga os dados do banco, incluindo cadastros de teste. O usuário padrão é recriado junto, porque faz parte do `.sql`.
-
-Cada pessoa tem o seu próprio banco, na sua máquina. Os dados cadastrados em um computador não aparecem em outro.
-
-Para ver o que foi cadastrado:
+- Ver dados cadastrados:
 
 ```bash
 docker compose exec db mysql -uroot -proot coleira_pet --default-character-set=utf8mb4 -e "select * from pet;"
 ```
 
-(troque `pet` pelo nome da tabela que quiser ver)
+- Cada pessoa tem o seu banco local; os dados não são compartilhados entre máquinas.
 
----
+<!-- PREENCHER: diagrama do banco (Banco_de_dados.drawio exportado como imagem). -->
+
+## 5. Funcionalidades e histórias de usuário
+
+Cadastros (CRUD + listagem): **tutor, pet, endereço, contato de emergência, clínica veterinária**.
+Operações testáveis: **monitoramento de saída de raio (alerta)** e **agendamento de consulta**.
+
+| Issue | História | Responsável | PR(s) | Status |
+|---|---|---|---|---|
+| #1 | HU001 Tela de login | | | |
+| #2 | HU002 Cadastro de tutor | | | |
+| #3 | HU003 Cadastro de pet | | | |
+| #4 | HU004 Cadastro de endereço | | | |
+| #5 | HU005 Cadastro de contatos de emergência | | | |
+| #6 | HU006 Cadastro de clínica veterinária | | | |
+| #7 | HU007 Notificação de saída de raio | | | |
+| #8 | HU008 Histórico de localização diária | | | |
+| #9 | HU009 Verificação de clínica aberta | | | |
+| #10 | HU010 Agendamento | | | |
+| #11 | HU011 Notificação ao contato de emergência | | | |
+| #12 | HU012 Localização em tempo real na tela inicial | | | |
+| #13 | HU013 Banco de dados | | | |
+| #24 | HU014 Tela de ambiente do usuário (navegação principal) | | | |
+| #__ | HU015 Envio de localização por quem encontra o pet (QR/NFC) | | | |
+
+
+### Fluxo principal do produto
+
+1. Alguém escaneia o QR/NFC da coleira e abre `/pet/<id_coleira>/encontrado/` (página pública, sem login).
+2. A página mostra o pet e o contato do tutor, e envia a localização para `POST /pet/<id_coleira>/localizacao/`.
+3. O backend grava o `HistoricoLocalizacao` e chama `processar_monitoramento_pet` para cada tutor do pet.
+4. Se o pet passou do raio de 10 m do endereço cadastrado, os observers geram a notificação, enviam e-mail ao tutor e, com o modo "fora da cidade" ativo, avisam os contatos de emergência.
+
+## 6. Padrão de projeto: Observer
+
+**Onde está:** `core/observers.py` (interfaces `Observer` e `Subject`), `notificacao/observers.py` (observers concretos) e `notificacao/services.py` (`criar_monitor_padrao` e `processar_monitoramento_pet`).
+
+**Problema enfrentado:** quando o pet sai do raio, várias ações precisam acontecer (registrar a notificação, enviar e-mail ao tutor, avisar contatos de emergência). Antes, `processar_monitoramento_pet` chamava cada uma diretamente, deixando a regra de detecção acoplada a todas as reações. Adicionar uma nova reação (por exemplo, SMS) exigiria alterar a função principal.
+
+**Por que Observer:** o detector (Subject) apenas publica eventos (`SAIDA_RAIO`, `RETORNO_RAIO`, `PERDA_SINAL_GPS`). Cada reação é um observer independente, que pode ser anexado ou removido sem mexer na detecção.
+
+| Papel | Classe |
+|---|---|
+| Subject | `Subject` (`anexar`, `desanexar`, `notificar`) |
+| Observer (interface) | `Observer` (`atualizar`) |
+| Observer concreto | `NotificacaoBancoObserver`: grava na tabela `notificacao` |
+| Observer concreto | `EmailAlertaObserver`: e-mail ao tutor |
+| Observer concreto | `ContatoEmergenciaObserver`: avisa contatos de emergência |
+
+```mermaid
+classDiagram
+    class Subject {
+        +anexar(observer)
+        +desanexar(observer)
+        +notificar(evento, dados)
+    }
+    class Observer {
+        <<interface>>
+        +atualizar(evento, dados)
+    }
+    Subject o-- Observer
+    Observer <|-- NotificacaoBancoObserver
+    Observer <|-- EmailAlertaObserver
+    Observer <|-- ContatoEmergenciaObserver
+```
+
+**Testes:** `core/tests_observers.py` (mecânica do padrão) e `notificacao/tests.py` (alertas disparados pelos observers).
+
+## 7. Testes
+
+### Testes de unidade (principais)
+
+```bash
+python manage.py test agendamento notificacao pet core.tests_observers
+```
+
+Não precisam do MySQL: em modo de teste o projeto usa SQLite em memória (`setup/settings.py`) e `setup/test_runner.py` liga as tabelas dos models `managed = False` só durante os testes.
+
+| Arquivo | O que cobre |
+|---|---|
+| `notificacao/tests.py` | Operação 1: saída de raio dispara os observers (HU007) |
+| `agendamento/tests.py` | Operação 2: criar e cancelar agendamento, com regras (clínica aberta, horário livre, pet do tutor, data futura) (HU010) |
+| `pet/tests_localizacao.py` | Registro de localização, API pública e cadeia posição → alerta |
+| `pet/tests.py` | Serviços de pet, histórico, views e APIs |
+| `core/tests_observers.py` | Padrão Observer |
+
+### Testes E2E (extra, opcional)
+
+Usam Playwright e abrem um navegador de verdade. Instalação, uma vez por máquina:
+
+```bash
+pip install -r requirements-dev.txt
+python -m playwright install chromium
+```
+
+Execução:
+
+```bash
+python manage.py test core.tests_e2e
+```
+
+Por padrão rodam sem janela (`headless`). Para ver o navegador, use `launch(headless=False, slow_mo=500)` em `core/tests_e2e.py`.
+
+<!-- PREENCHER: resultado esperado e fluxos cobertos pelo E2E quando estiver passando. -->
+
+## 8. Rotas principais
+
+| Rota | Descrição |
+|---|---|
+| `/` | Tela principal (exige login) |
+| `/tutor/login/`, `/tutor/cadastro/`, `/tutor/sair/` | Autenticação e cadastro |
+| `/pet/` , `/pet/cadastrar/`, `/pet/editar/<id>/`, `/pet/excluir/<id>/` | CRUD de pets |
+| `/pet/<id_coleira>/historico/` | Histórico de localização |
+| `/pet/<id_coleira>/encontrado/` | Página pública da coleira (destino do QR) |
+| `POST /pet/<id_coleira>/localizacao/` | API pública: recebe `latitude` e `longitude` (JSON ou formulário) |
+| `/pet/api/localizacao/<id_coleira>/` | Localização em tempo real |
+| `/endereco/cadastrar/` | Endereço do tutor |
+| `/emergencia/listar/<id_tutor>/` | Contatos de emergência |
+| `/clinica/listar/<id_tutor>/` | Clínicas (com status aberta/fechada) |
+| `/agendamento/`, `/agendamento/novo/`, `/agendamento/cancelar/<id>/` | Agendamentos |
+| `/notificacao/` | <!-- PREENCHER quando a tela de notificações existir --> |
+
+Exemplo de envio de localização sem a tela:
+
+```bash
+curl -X POST http://localhost:8081/pet/COL000001/localizacao/ \
+  -H "Content-Type: application/json" \
+  -d '{"latitude": -24.0468, "longitude": -52.3782}'
+```
+
+## 9. Configuração de e-mail
+
+Os alertas usam `send_mail`. <!-- PREENCHER conforme o que a equipe definir em settings.py: -->
+
+- Desenvolvimento: `EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'` (o e-mail aparece no log do container).
+- Produção/demonstração: variáveis SMTP no `.env` (<!-- listar nomes das variáveis -->).
+
+## 10. Fluxo de trabalho no GitHub
+
+- Todo requisito é uma **issue** no formato de história de usuário, com critérios de aceitação.
+- Cada branch segue o padrão `HU0XX-descricao` e vira um **Pull Request** revisado por outra pessoa antes do merge na `dev`.
+- O PR referencia a issue na descrição: `refs #N` enquanto a história está incompleta e `closes #N` no PR que entrega a última peça. Para várias issues, repita a palavra: `closes #6, closes #9`.
+- Uma história só é considerada pronta quando tem tela, validações, backend, teste e banco funcionando juntos.
+- Fechamento automático só acontece quando o PR entra na branch padrão (`main`).
+
+## 11. Recomendações para o front
 
 # Recomendações para o front
 
@@ -138,3 +309,21 @@ Arquivos de apps diferentes com o mesmo caminho dentro de `static/` entram em co
 | `403 CSRF verification failed` | Falta `{% csrf_token %}` no formulário. |
 
 Quando algo dá errado, o Django mostra uma página amarela com o erro. Ela indica o arquivo e a linha do problema. Ao pedir ajuda ao backend, mande o texto da linha `Exception Value`.
+
+## 12. Decisões de projeto e limitações
+
+**Decisões**
+
+- `POST /pet/<id>/localizacao/` usa `@csrf_exempt`: é uma rota pública e anônima (quem escaneia a coleira não tem sessão), então não há sessão a proteger, e o CSRF impediria o dispositivo de enviar a posição.
+- A localização é gravada antes dos alertas. Se o e-mail falhar, o erro vai para o log e a localização não se perde.
+- A disponibilidade de horário de agendamento reaproveita `verificar_status_clinica` (horário por dia, 24 h e feriados do PR).
+- Geolocalização no navegador só funciona em `localhost` ou HTTPS.
+
+**Limitações conhecidas** <!-- PREENCHER no fim, com honestidade: o que ficou de fora e por quê. -->
+
+-
+-
+
+## Licença e créditos
+
+<!-- Opcional. -->
