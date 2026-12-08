@@ -28,7 +28,11 @@ def cadastro(request, id_tutor):
 
         if form.is_valid():
             form.save_para_tutor(tutor)
-            messages.success(request, 'Contato de emergência cadastrado com sucesso!')
+            # Um único pop-up: se marcou "Sim" em principal, avisa as duas coisas juntas
+            if form.cleaned_data.get('principal') == 'sim':
+                messages.success(request, 'Contato de emergência cadastrado com sucesso e definido como contato principal!')
+            else:
+                messages.success(request, 'Contato de emergência cadastrado com sucesso!')
             return redirect('listar_emergencia', id_tutor=id_tutor)
     else:
         form = ContatoEmergenciaForm(tutor=tutor)
