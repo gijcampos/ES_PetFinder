@@ -26,6 +26,12 @@ class ClinicaForm(forms.ModelForm):
             'telefone',
         ]
 
+        labels = {
+            'nome': 'Nome',
+            'endereco': 'Endereço',
+            'telefone': 'Telefone',
+        }
+
         widgets = {
             'nome': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ex: Clinica Vet'}),
             'endereco': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ex: Rua, N° - Bairro, Cidade'}),

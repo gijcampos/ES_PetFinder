@@ -19,20 +19,20 @@ body {
 }
 
 header {
-  min-height: 104px;
+  min-height: 170px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
   flex-wrap: wrap;
-  padding: 8px clamp(20px, 2.5vw, 24px);
+  padding: 12px clamp(20px, 5vw, 56px);
   background-color: var(--branco);
   background-image: url("/static/core/img/pagina-patinhas-clara.png");
   background-size: cover;
   background-position: top left;
 }
 .header-acoes { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.logo { display: block; height: 88px; width: auto; }
+.logo { display: block; height: clamp(100px, 20vw, 134px); width: auto; max-width: 100%; }
 
 main { flex: 1; display: flex; padding: clamp(14px, 2.4vw, 26px); }
 
@@ -42,7 +42,7 @@ main { flex: 1; display: flex; padding: clamp(14px, 2.4vw, 26px); }
   grid-template-columns: minmax(0, 1fr) clamp(300px, 30vw, 362px);
   grid-template-rows: minmax(0, 1fr);
   gap: 28px;
-  height: calc(100vh - 104px - 52px);
+  height: calc(100vh - 170px - 52px);
   min-height: 560px;
   padding: 20px 18px;
   background: var(--cartao);
@@ -224,38 +224,7 @@ main { flex: 1; display: flex; padding: clamp(14px, 2.4vw, 26px); }
   .mapa { min-height: 340px; }
   .lista { max-height: 440px; }
 }
-/* ===== Formulários de cadastro e edição de clínica ===== */
-.cartao-form {
-  display: block;
-  height: auto;
-  min-height: 0;
-  max-width: 640px;
-  margin: 0 auto;
-  padding: 28px clamp(18px, 4vw, 36px);
-}
-.cartao-form h1 { margin-bottom: 20px; font-size: clamp(1.3rem, 2.4vw, 1.8rem); color: var(--branco); }
-
-.form-clinica { display: flex; flex-direction: column; gap: 16px; }
-.form-clinica .campo { display: flex; flex-direction: column; gap: 6px; }
-.form-clinica label { font-weight: 500; color: var(--branco); }
-.form-clinica input[type="text"],
-.form-clinica input:not([type]) {
-  height: 40px;
-  padding: 0 14px;
-  font: inherit;
-  color: #1d3b5c;
-  background: var(--campo);
-  border: 0;
-  border-radius: 14px;
-}
-.form-clinica input:focus-visible { outline: 3px solid var(--branco); outline-offset: 2px; }
-.form-clinica .campo-check { flex-direction: row-reverse; justify-content: flex-end; align-items: center; gap: 10px; }
-.form-clinica .campo-check input { width: 20px; height: 20px; }
-
-.form-clinica .erros { color: var(--branco); background: var(--vermelho); padding: 6px 10px; border-radius: 8px; font-size: 0.9rem; }
-.form-clinica .erros ul { list-style: none; }
-
-.form-clinica .acoes { display: flex; justify-content: flex-end; gap: 12px; margin-top: 8px; }
+/* Botões do cabeçalho da lista de clínicas */
 .botao {
   padding: 10px 22px;
   font: inherit;
@@ -269,24 +238,3 @@ main { flex: 1; display: flex; padding: clamp(14px, 2.4vw, 26px); }
 }
 .botao:hover { filter: brightness(1.2); }
 .botao-secundario { color: var(--azul); background: var(--branco); }
-
-/* Grade de horários de funcionamento */
-.form-clinica input[type="time"] {
-  height: 36px;
-  padding: 0 10px;
-  font: inherit;
-  color: #1d3b5c;
-  background: var(--campo);
-  border: 0;
-  border-radius: 10px;
-}
-.form-clinica .horarios { display: flex; flex-direction: column; gap: 8px; padding: 14px; border: 2px solid rgba(255, 255, 255, 0.5); border-radius: 14px; }
-.form-clinica .horarios legend { padding: 0 6px; font-weight: 700; color: var(--branco); }
-.form-clinica .dica { font-size: 0.85rem; color: var(--branco); }
-.form-clinica .linha-dia { display: grid; grid-template-columns: 1fr auto auto auto auto; align-items: center; gap: 8px; }
-.form-clinica .linha-dia label { font-weight: 400; }
-.form-clinica .nome-dia { font-weight: 500; color: var(--branco); }
-@media (max-width: 520px) {
-  .form-clinica .linha-dia { grid-template-columns: auto 1fr; }
-  .form-clinica .nome-dia { grid-column: 1 / -1; }
-}
