@@ -121,7 +121,7 @@ label { font-size: 1.25rem; font-weight: 400; margin-bottom: 2px; }
 
 button.fechar { cursor: pointer; }
 
-/* Pop-up de mensagens, igual ao das telas de pet */
+/* Pop-up de mensagens, igual ao da tela de login */
 .popup {
   position: fixed;
   inset: 0;
@@ -142,17 +142,20 @@ button.fechar { cursor: pointer; }
 .popup p { margin-top: 8px; font-size: 1rem; }
 .popup-botoes { display: flex; justify-content: center; margin-top: 22px; }
 .popup-ok {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: 130px;
   height: 40px;
   font: inherit;
   font-size: 1.1rem;
   color: var(--branco);
-  background: var(--azul);
+  background: #049a1a;
   border: 0;
   border-radius: 999px;
   cursor: pointer;
 }
-.popup-ok:hover { background: #022a47; }
+.popup-ok:hover { background: #037814; }
 .popup-ok:focus-visible { outline: 3px solid var(--azul); outline-offset: 2px; }
 
 @media (max-width: 800px) {

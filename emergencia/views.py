@@ -79,10 +79,11 @@ def listar(request, id_tutor):
 
     if request.method == 'POST':
         principal_id = request.POST.get('principal')
-        if principal_id and principal_id.isdigit():
-            if definir_contato_principal(tutor, int(principal_id)):
-                messages.success(request, 'Contato principal atualizado com sucesso!')
-        return redirect('listar_emergencia', id_tutor=id_tutor)
+        if principal_id and principal_id.isdigit() and definir_contato_principal(tutor, int(principal_id)):
+            # O pop-up aparece na lista e, ao clicar em OK, leva para o ambiente do usuário
+            messages.success(request, 'Contato principal atualizado com sucesso!', extra_tags='ir_ambiente')
+            return redirect('listar_emergencia', id_tutor=id_tutor)
+        return redirect('core:index')
 
     contatos = (
         ContatoEmergencia.objects.filter(id_tutor=tutor)

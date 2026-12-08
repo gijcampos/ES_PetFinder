@@ -29,12 +29,6 @@
         </a>
       </div>
 
-      {% if messages %}
-      <div class="mensagens" role="status" style="margin: 10px 0 16px;">
-        {% for mensagem in messages %}<p style="margin: 4px 0;">{{ mensagem }}</p>{% endfor %}
-      </div>
-      {% endif %}
-
       <form id="form-lista" method="POST" action="{% url 'pet:listar_pets' %}">
         {% csrf_token %}
         <div class="tabela-rolagem">

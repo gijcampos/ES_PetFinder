@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;700&family=Quicksand:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'css/cadastro.css' %}">
-  <link rel="stylesheet" href="{% static 'css/meu_perfil.css' %}">
+  <link rel="stylesheet" href="{% static 'css/meu_perfil.css' %}?v=2">
 </head>
 <body>
   <header class="topo">
@@ -125,7 +125,7 @@
   <!-- Pop-up com as mensagens do sistema (modo fora da cidade, perfil atualizado) -->
   <dialog class="popup" id="popup-mensagem" aria-labelledby="popup-mensagem-titulo">
     {% for m in messages %}
-      {% if forloop.first %}<h2 id="popup-mensagem-titulo">{% if m.level_tag == 'success' %}Sucesso!{% else %}Atenção!{% endif %}</h2>{% endif %}
+      {% if forloop.first %}<h2 id="popup-mensagem-titulo">{% if m.level_tag == 'error' or m.level_tag == 'warning' %}Atenção{% else %}Tudo certo!{% endif %}</h2>{% endif %}
       <p>{{ m }}</p>
     {% endfor %}
     <div class="popup-botoes">

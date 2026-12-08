@@ -205,6 +205,8 @@ td.acoes {
 .popup button { width: 130px; }
 .confirmar { background: var(--verde); }
 .confirmar:hover { background: #037814; }
+.popup-ok { background: var(--verde); }
+.popup-ok:hover { background: #037814; }
 
 @media (max-width: 760px) {
   .acoes-pagina { width: 100%; }

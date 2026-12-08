@@ -93,5 +93,26 @@
       if (!telefone.disabled) telefone.value = telefone.value.replace(/\D/g, "");
     });
   </script>
+  {% if messages %}
+  <!-- Pop-up com as mensagens do sistema (sucesso ou aviso) -->
+  <dialog class="popup" id="popup-mensagem" aria-labelledby="popup-mensagem-titulo">
+    {% for m in messages %}{% if forloop.first %}<h2 id="popup-mensagem-titulo">{% if m.level_tag == 'error' or m.level_tag == 'warning' %}Atenção{% else %}Tudo certo!{% endif %}</h2>{% endif %}
+    <p>{{ m }}</p>{% if 'ir_ambiente' in m.extra_tags %}<span hidden data-ir-ambiente></span>{% endif %}{% endfor %}
+    <div class="popup-botoes">
+      <button type="button" class="popup-ok" id="popup-mensagem-ok">OK</button>
+    </div>
+  </dialog>
+  <script>
+    {
+      const popupMensagem = document.getElementById("popup-mensagem");
+      const irAmbiente = popupMensagem.querySelector("[data-ir-ambiente]");
+      document.getElementById("popup-mensagem-ok").addEventListener("click", () => {
+        popupMensagem.close();
+        if (irAmbiente) window.location.href = "{% url 'core:index' %}";
+      });
+      popupMensagem.showModal();
+    }
+  </script>
+  {% endif %}
 </body>
-</html>
+</html>
