@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{% static 'css/pet.css' %}">
+  <link rel="stylesheet" href="{% static 'css/pet.css' %}?v=2">
 </head>
 <body>
   <header>
@@ -56,22 +56,14 @@
             <div class="campo-prefixo">
               <span aria-hidden="true">#</span>
               <input id="coleira" name="id_coleira" type="text" maxlength="9" autocomplete="off" required value="{{ form.id_coleira.value|default_if_none:'' }}">
-              <input id="id_disp_rastreamento" name="id_coleira" type="text" autocomplete="off" required>
             </div>
           </div>
 
           <div class="obs">
             <label for="obs">Observações:</label>
-            <textarea id="obs" name="obs" rows="1"></textarea>
+            <textarea id="obs" name="observacao" rows="1" maxlength="255">{{ form.observacao.value|default_if_none:'' }}</textarea>
           </div>
         </div>
-
-        <p class="status" id="status" role="status">
-          {% for mensagem in messages %}{{ mensagem }}{% endfor %}
-          {% for campo in form %}{% for erro in campo.errors %}{{ campo.label }}: {{ erro }} {% endfor %}{% endfor %}
-          {% for erro in form.non_field_errors %}{{ erro }} {% endfor %}
-        </p>
-        <p class="status" id="status" role="status">{% for campo, erros in form.errors.items %}{% for erro in erros %}{{ campo }}: {{ erro }} {% endfor %}{% endfor %}</p>
 
         <div class="rodape">
           <p class="obrigatorio">*Campos obrigatórios</p>
@@ -86,7 +78,6 @@
 
   <script>
     const form = document.getElementById("form-pet");
-    const status = document.getElementById("status");
 
     const coleira = document.getElementById("coleira");
     coleira.addEventListener("input", () => {
@@ -95,10 +86,28 @@
 
     document.getElementById("cancelar").addEventListener("click", () => {
       form.reset();
-      status.textContent = "";
       if (history.length > 1) history.back();
     });
   </script>
   <script src="{% static 'js/pet.js' %}"></script>
+
+  {% if form.errors %}
+  <!-- Pop-up com as mensagens do sistema (sucesso ou erro) -->
+  <dialog class="popup" id="popup-mensagem" aria-labelledby="popup-mensagem-titulo">
+    <h2 id="popup-mensagem-titulo">Não foi possível salvar</h2>
+    {% for campo in form %}{% for erro in campo.errors %}<p>{{ campo.label }}: {{ erro }}</p>{% endfor %}{% endfor %}
+    {% for erro in form.non_field_errors %}<p>{{ erro }}</p>{% endfor %}
+    <div class="popup-botoes">
+      <button type="button" class="popup-ok" id="popup-mensagem-ok">OK</button>
+    </div>
+  </dialog>
+  <script>
+    {
+      const popupMensagem = document.getElementById("popup-mensagem");
+      document.getElementById("popup-mensagem-ok").addEventListener("click", () => popupMensagem.close());
+      popupMensagem.showModal();
+    }
+  </script>
+  {% endif %}
 </body>
 </html>

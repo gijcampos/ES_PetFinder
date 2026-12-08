@@ -59,7 +59,7 @@
 
           <div class="obs">
             <label for="obs">Observações:</label>
-            <textarea id="obs" name="obs" rows="1"></textarea>
+            <textarea id="obs" name="observacao" rows="1" maxlength="255">{{ pets.observacao|default_if_none:'' }}</textarea>
           </div>
         </div>
 

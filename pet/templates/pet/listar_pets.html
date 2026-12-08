@@ -35,7 +35,7 @@
           <table class="tabela">
             <colgroup>
               <col class="c-acoes"><col class="c-nome"><col class="c-idade"><col class="c-raca">
-              <col class="c-especie"><col class="c-coleira"><col class="c-tutor">
+              <col class="c-especie"><col class="c-coleira"><col class="c-obs"><col class="c-tutor">
             </colgroup>
             <thead>
               <tr>
@@ -45,6 +45,7 @@
                 <th scope="col">Raça</th>
                 <th scope="col">Espécie</th>
                 <th scope="col">ID coleira</th>
+                <th scope="col">Observações</th>
                 <th scope="col">Tutor</th>
               </tr>
             </thead>
@@ -65,11 +66,12 @@
                 <td>{{ pet.raca|default:"-" }}</td>
                 <td>{{ pet.especie|default:"-" }}</td>
                 <td>#{{ pet.id_coleira }}</td>
+                <td>{{ pet.observacao|default:"-" }}</td>
                 <td>{% for vinculo in pet.pettutor_set.all %}{{ vinculo.id_tutor.id_tutor.nome }}{% if not forloop.last %}, {% endif %}{% empty %}-{% endfor %}</td>
               </tr>
               {% empty %}
               <tr class="vazio">
-                <td colspan="7">Nenhum pet cadastrado. Clique em Adicionar pet.</td>
+                <td colspan="8">Nenhum pet cadastrado. Clique em Adicionar pet.</td>
               </tr>
               {% endfor %}
             </tbody>
@@ -97,5 +99,23 @@
   </dialog>
 
   <script src="{% static 'js/lista_pets.js' %}"></script>
+
+  {% if messages %}
+  <!-- Pop-up com as mensagens do sistema (sucesso ou erro) -->
+  <dialog class="popup" id="popup-mensagem" aria-labelledby="popup-mensagem-titulo">
+    {% for m in messages %}{% if forloop.first %}<h2 id="popup-mensagem-titulo">{% if m.level_tag == 'error' %}Atenção{% else %}Tudo certo!{% endif %}</h2>{% endif %}
+    <p>{{ m }}</p>{% endfor %}
+    <div class="popup-botoes">
+      <button type="button" class="confirmar" id="popup-mensagem-ok">OK</button>
+    </div>
+  </dialog>
+  <script>
+    {
+      const popupMensagem = document.getElementById("popup-mensagem");
+      document.getElementById("popup-mensagem-ok").addEventListener("click", () => popupMensagem.close());
+      popupMensagem.showModal();
+    }
+  </script>
+  {% endif %}
 </body>
 </html>
