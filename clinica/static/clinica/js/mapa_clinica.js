@@ -1,64 +1,74 @@
 "use strict";
 
-// ===== DADOS FICTÍCIOS =====
-// Nomes, endereços, posições e distâncias são inventados, só para demonstrar a tela.
-// x e y são porcentagens da imagem do mapa (mapa-campo-mourao.svg, 711 x 523).
-
-const CLINICAS_FICTICIAS = [
-  { nome: "Clínica Veterinária Bicho Feliz", endereco: "Av. dos Pioneiros, 1240 - Centro, Campo Mourão - PR, 87300-120",
-    aberto: true, favorita: true, x: 46.4, y: 44.9 },
-  { nome: "Clínica Veterinária Patas do Campo", endereco: "Av. Ipê Amarelo, 385 - Jardim Primavera, Campo Mourão - PR, 87302-040",
-    aberto: false, favorita: false, x: 21.1, y: 22.9 },
-  { nome: "Hospital Veterinário Mourão 24h", endereco: "Rod. BR-487, 2100 - Parque Industrial, Campo Mourão - PR, 87309-500",
-    aberto: true, favorita: false, x: 78.8, y: 63.1 },
-  { nome: "Clínica Veterinária Amigo Fiel", endereco: "Rua Sabiá, 77 - Vila Esperança, Campo Mourão - PR, 87305-210",
-    aberto: true, favorita: false, x: 16.9, y: 76.5 },
-  { nome: "Clínica Veterinária Lago Azul", endereco: "Rua do Lago, 910 - Jardim Universitário, Campo Mourão - PR, 87303-330",
-    aberto: false, favorita: false, x: 84.4, y: 17.6 },
-  { nome: "Clínica Veterinária Pet Vida", endereco: "Rua das Hortênsias, 1530 - Jardim das Flores, Campo Mourão - PR, 87306-060",
-    aberto: true, favorita: false, x: 61.9, y: 82.2 },
+// Clínicas reais vindas do Django (views.listar -> services.listar_clinicas_com_status).
+// Como o banco ainda não guarda coordenadas geográficas da clínica, distribuímos os pinos
+// em posições predefinidas sobre o mapa ilustrativo.
+const POSICOES_MAPA = [
+  { x: 46.4, y: 44.9 }, { x: 21.1, y: 22.9 }, { x: 78.8, y: 63.1 },
+  { x: 16.9, y: 76.5 }, { x: 84.4, y: 17.6 }, { x: 61.9, y: 82.2 },
+  { x: 32.0, y: 58.0 }, { x: 68.0, y: 34.0 },
 ];
 
-// Posição fictícia do usuário no mapa ("Você está aqui").
+const CONFIG = window.CLINICA_CONFIG || {};
+const dadosEl = document.getElementById("dados-clinicas");
+const CLINICAS_RAW = dadosEl ? JSON.parse(dadosEl.textContent) : [];
+
+const CLINICAS = CLINICAS_RAW.map((c, i) => ({
+  id: c.id_clinica,
+  numero: i + 1,
+  nome: c.nome,
+  endereco: c.endereco,
+  telefone: c.telefone || "",
+  detalhe: c.detalhe_horario || "",
+  aberto: Boolean(c.aberta),
+  favorita: Boolean(c.favorita),
+  horariosSemana: c.horarios_semana || [],
+  ...POSICOES_MAPA[i % POSICOES_MAPA.length],
+}));
+
 const VOCE = { x: 42.2, y: 57.4 };
-
-// Escala do mapa: a largura da imagem (711 px) representa 5 km.
-const MAPA_LARGURA_PX = 711;
-const MAPA_ALTURA_PX = 523;
-const METROS_POR_PX = 5000 / MAPA_LARGURA_PX;
-
-// Distância em linha reta até o usuário, arredondada de 50 em 50 m.
-// A lista fica ordenada da mais perto para a mais longe, e o número do pino segue essa ordem.
-const CLINICAS = CLINICAS_FICTICIAS
-  .map((c) => ({ ...c, metros: distanciaAteVoce(c) }))
-  .sort((a, b) => a.metros - b.metros)
-  .map((c, i) => ({ ...c, numero: i + 1 }));
 
 const $palco = document.getElementById("palco");
 const $lista = document.getElementById("lista");
 const $form = document.getElementById("busca");
 const $texto = document.getElementById("texto-busca");
+const $filtroAbertas = document.getElementById("filtro-abertas");
 
 let selecionada = null;
 
-$palco.append(criarVoce());
-desenhar("");
+if ($palco) $palco.append(criarVoce());
+desenhar();
 
-$texto.addEventListener("input", () => desenhar($texto.value));
-$form.addEventListener("submit", (e) => { e.preventDefault(); desenhar($texto.value); });
+if ($texto) $texto.addEventListener("input", desenhar);
+if ($filtroAbertas) $filtroAbertas.addEventListener("change", desenhar);
+if ($form) $form.addEventListener("submit", (e) => { e.preventDefault(); desenhar(); });
 
-function desenhar(texto) {
+function urlComId(template, id) {
+  return String(template || "").replace(/\/0\/?$/, `/${id}/`);
+}
+
+function desenhar() {
+  const texto = $texto ? $texto.value : "";
+  const apenasAbertas = $filtroAbertas ? $filtroAbertas.checked : false;
   const palavras = normalizar(texto.trim()).split(/\s+/).filter(Boolean);
+
   const visiveis = CLINICAS.filter((c) => {
-    const nome = normalizar(c.nome);
-    return palavras.every((p) => nome.includes(p));
+    if (apenasAbertas && !c.aberto) return false;
+    const alvo = normalizar(`${c.nome} ${c.endereco}`);
+    return palavras.every((p) => alvo.includes(p));
   });
 
   $palco.querySelectorAll(".pino").forEach((p) => p.remove());
   if (!visiveis.some((c) => c.numero === selecionada)) selecionada = null;
 
+  if (!CLINICAS.length) {
+    const li = el("li", "aviso", "Nenhuma clínica cadastrada ainda.");
+    $lista.replaceChildren(li);
+    return;
+  }
+
   if (!visiveis.length) {
-    $lista.replaceChildren(el("li", "aviso", "Nenhuma clínica encontrada com esse nome."));
+    $lista.replaceChildren(el("li", "aviso", "Nenhuma clínica encontrada com os filtros atuais."));
     return;
   }
 
@@ -80,28 +90,72 @@ function criarPino(c) {
   return b;
 }
 
+function criarFormPost(action, textoBotao, classe, confirmarMsg) {
+  const form = document.createElement("form");
+  form.method = "post";
+  form.action = action;
+  form.className = "form-acao-inline";
+
+  const csrf = document.createElement("input");
+  csrf.type = "hidden";
+  csrf.name = "csrfmiddlewaretoken";
+  csrf.value = CONFIG.csrfToken || "";
+  form.append(csrf);
+
+  const btn = document.createElement("button");
+  btn.type = "submit";
+  btn.className = classe;
+  btn.textContent = textoBotao;
+  btn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (confirmarMsg && !confirm(confirmarMsg)) {
+      e.preventDefault();
+    }
+  });
+
+  form.append(btn);
+  return form;
+}
+
 function criarItem(c) {
   const li = el("li", "clinica");
   li.tabIndex = 0;
   li.dataset.numero = c.numero;
 
   const topo = el("div", "topo");
-  topo.insertAdjacentHTML("beforeend", svgPino(""));
-  const nome = el("h2", "nome", c.nome);
-  if (c.favorita) {
-    const estrela = el("span", "estrela", "★");
-    estrela.setAttribute("aria-label", "Clínica favorita");
-    nome.append(" ", estrela);
-  }
-  topo.append(nome);
+  topo.insertAdjacentHTML("beforeend", svgPino(c.numero));
 
-  const aberta = c.aberto;
-  li.append(
-    topo,
-    el("p", "endereco", c.endereco),
-    el("p", "distancia", textoDistancia(c.metros)),
-    el("span", "status " + (aberta ? "aberta" : "fechada"), aberta ? "ABERTA" : "FECHADA")
+  const nome = el("h2", "nome", c.nome);
+  const favForm = criarFormPost(
+    urlComId(CONFIG.urlFavorita, c.id),
+    c.favorita ? "★" : "☆",
+    "btn-estrela" + (c.favorita ? " ativa" : "")
   );
+  favForm.querySelector("button").title = c.favorita ? "Remover dos favoritos" : "Marcar como favorita";
+  favForm.querySelector("button").setAttribute("aria-label", favForm.querySelector("button").title);
+
+  topo.append(nome, favForm);
+
+  const statusSpan = el("span", "status " + (c.aberto ? "aberta" : "fechada"), c.aberto ? "ABERTA" : "FECHADA");
+
+  const acoes = el("div", "clinica-acoes");
+  const editarLink = el("a", "acao-link", "Editar");
+  editarLink.href = urlComId(CONFIG.urlEditar, c.id);
+  editarLink.addEventListener("click", (e) => e.stopPropagation());
+
+  const excluirForm = criarFormPost(
+    urlComId(CONFIG.urlExcluir, c.id),
+    "Excluir",
+    "acao-link acao-excluir",
+    `Excluir a clínica "${c.nome}"?`
+  );
+
+  acoes.append(editarLink, excluirForm, statusSpan);
+
+  li.append(topo, el("p", "endereco", c.endereco));
+  if (c.telefone) li.append(el("p", "distancia", `Tel: ${c.telefone}`));
+  if (c.detalhe) li.append(el("p", "distancia", c.detalhe));
+  li.append(acoes);
 
   li.addEventListener("click", () => selecionar(c.numero, false));
   li.addEventListener("keydown", (e) => { if (e.key === "Enter") selecionar(c.numero, false); });
@@ -138,21 +192,8 @@ function criarVoce() {
   return d;
 }
 
-function distanciaAteVoce(c) {
-  const dx = (c.x - VOCE.x) / 100 * MAPA_LARGURA_PX;
-  const dy = (c.y - VOCE.y) / 100 * MAPA_ALTURA_PX;
-  const metros = Math.hypot(dx, dy) * METROS_POR_PX;
-  return Math.max(50, Math.round(metros / 50) * 50);
-}
-
-function textoDistancia(m) {
-  if (m < 1000) return `Cerca de ${m} m de distância`;
-  const km = (m / 1000).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-  return `Cerca de ${km} km de distância`;
-}
-
 function normalizar(t) {
-  return t.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+  return String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 }
 
 function el(tag, classe, texto) {

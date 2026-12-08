@@ -13,7 +13,7 @@
 <body>
   <header>
     <a href="{% url 'core:index' %}" aria-label="PetFinder - voltar ao início">
-      <img class="logo" src="{% static 'img/PetFinder-Logo.png' %}" alt="PetFinder - Coleira inteligente">
+      <img class="logo" src="{% static 'core/img/PetFinder-Logo.png' %}" alt="PetFinder - Coleira inteligente">
     </a>
   </header>
 
@@ -28,6 +28,12 @@
           Adicionar pet
         </a>
       </div>
+
+      {% if messages %}
+      <div class="mensagens" role="status" style="margin: 10px 0 16px;">
+        {% for mensagem in messages %}<p style="margin: 4px 0;">{{ mensagem }}</p>{% endfor %}
+      </div>
+      {% endif %}
 
       <form id="form-lista" method="POST" action="{% url 'pet:listar_pets' %}">
         {% csrf_token %}
@@ -60,6 +66,12 @@
                           data-nome="{{ pet.nome }}" aria-label="Excluir {{ pet.nome }}">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
                   </button>
+                  <a class="icone" href="{% url 'pet:historico_localizacao' pet.id_coleira %}" title="Histórico de localização" aria-label="Histórico de {{ pet.nome }}">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.4-6-11a6 6 0 1 1 12 0c0 5.6-6 11-6 11z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+                  </a>
+                  <a class="icone" href="{% url 'pet:pet_encontrado' pet.id_coleira %}" title="Página pública da coleira (QR/NFC)" aria-label="Página da coleira de {{ pet.nome }}">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="14" y="4" width="6" height="6" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="4" y="14" width="6" height="6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M14 14h2v2h-2zM18 14h2v6h-6v-2h4z" fill="currentColor"/></svg>
+                  </a>
                 </td>
                 <td>{{ pet.nome }}</td>
                 <td>{% if pet.idade is not None %}{{ pet.idade }} ano{{ pet.idade|pluralize }}{% else %}-{% endif %}</td>
@@ -81,7 +93,6 @@
         <div class="rodape">
           <div class="acoes-pagina">
             <a class="voltar" href="{% url 'core:index' %}">Voltar</a>
-            <button type="submit" class="salvar">Salvar</button>
           </div>
         </div>
       </form>

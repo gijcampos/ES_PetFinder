@@ -33,7 +33,7 @@ header {
   align-items: center;
   padding: 12px clamp(20px, 5vw, 56px);
   background-color: var(--branco);
-  background-image: url("../img/pagina-patinhas-clara.png");
+  background-image: url("/static/core/img/pagina-patinhas-clara.png");
   background-size: cover;
   background-position: top left;
 }

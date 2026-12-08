@@ -21,7 +21,7 @@ body {
   color: var(--azul);
   background-color: var(--branco);
   /* O caminho da imagem foi alterado para referenciar a pasta img corretamente */
-  background-image: url("../img/pagina-patinhas.png");
+  background-image: url("/static/core/img/pagina-patinhas.png");
   background-size: cover;
 }
 

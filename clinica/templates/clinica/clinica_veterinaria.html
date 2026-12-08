@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>PetFinder | Clínicas abertas</title>
+  <title>PetFinder | Clínicas veterinárias</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;700&display=swap" rel="stylesheet">
@@ -12,25 +12,43 @@
 </head>
 <body>
   <header>
-    <a href="{% url 'tutor:login' %}" aria-label="PetFinder - voltar ao início">
-      <img class="logo" src="{% static 'clinica/img/PetFinder-Logo.png' %}" alt="PetFinder - Coleira inteligente">
+    <a href="{% url 'core:index' %}" aria-label="PetFinder - voltar ao início">
+      <img class="logo" src="{% static 'core/img/PetFinder-Logo.png' %}" alt="PetFinder - Coleira inteligente">
     </a>
+    <nav class="header-acoes" aria-label="Ações de clínicas">
+      <a class="botao botao-secundario" href="{% url 'core:index' %}">Voltar</a>
+      <a class="botao" href="{% url 'clinica:cadastrar_clinica' id_tutor=tutor.pk %}">+ Cadastrar clínica</a>
+    </nav>
   </header>
 
   <main>
     <section class="cartao">
       <div class="esquerda">
-        <form id="busca" role="search">
-          <svg class="lupa" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
-            <circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/>
-            <path d="M15 15l6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-          </svg>
-          <input id="texto-busca" type="search" placeholder="Busque o nome da clínica veterinária"
-                 aria-label="Buscar clínica veterinária" autocomplete="off">
-        </form>
+        {% if messages %}
+        <div class="mensagens-clinica" role="status">
+          {% for m in messages %}<p>{{ m }}</p>{% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="barra-busca">
+          <form id="busca" role="search" method="get">
+            <svg class="lupa" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+              <circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/>
+              <path d="M15 15l6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            <input id="texto-busca" name="q" type="search" value="{{ termo_busca }}"
+                   placeholder="Busque o nome ou endereço da clínica"
+                   aria-label="Buscar clínica veterinária" autocomplete="off">
+          </form>
+          <label class="filtro-abertas">
+            <input type="checkbox" id="filtro-abertas" {% if apenas_abertas %}checked{% endif %}>
+            <span>Apenas abertas agora</span>
+          </label>
+        </div>
+
         <div id="mapa" class="mapa" aria-label="Mapa das clínicas veterinárias">
           <div id="palco" class="palco">
-            <img class="mapa-img" src="{% static 'clinica/img/mapa-campo-mourao.svg' %}" alt="Mapa fictício de Campo Mourão - PR" draggable="false">
+            <img class="mapa-img" src="{% static 'clinica/img/mapa-campo-mourao.svg' %}" alt="Mapa ilustrativo das clínicas veterinárias" draggable="false">
           </div>
         </div>
       </div>
@@ -39,6 +57,16 @@
     </section>
   </main>
 
+  {{ clinicas|json_script:"dados-clinicas" }}
+  <script>
+    window.CLINICA_CONFIG = {
+      csrfToken: "{{ csrf_token }}",
+      urlEditar: "{% url 'clinica:editar_clinica' id_tutor=tutor.pk id_clinica=0 %}",
+      urlExcluir: "{% url 'clinica:excluir_clinica' id_tutor=tutor.pk id_clinica=0 %}",
+      urlFavorita: "{% url 'clinica:favorita' id_tutor=tutor.pk id_clinica=0 %}",
+      urlCadastrar: "{% url 'clinica:cadastrar_clinica' id_tutor=tutor.pk %}"
+    };
+  </script>
   <script src="{% static 'clinica/js/mapa_clinica.js' %}"></script>
 </body>
 </html>

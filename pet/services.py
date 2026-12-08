@@ -9,7 +9,7 @@ from notificacao.services import processar_monitoramento_pet
 
 logger = logging.getLogger(__name__)
 
-RAIO_SEGURO_PADRAO_METROS = 100
+RAIO_SEGURO_PADRAO_METROS = 10
 
 
 def calcular_distancia_metros(lat1, lon1, lat2, lon2) -> int:
