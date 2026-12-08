@@ -145,11 +145,23 @@ Operações testáveis: **monitoramento de saída de raio (alerta)** e **agendam
 
 ## 6. Padrão de projeto: Observer
 
-**Onde está:** `core/observers.py` (interfaces `Observer` e `Subject`), `notificacao/observers.py` (observers concretos) e `notificacao/services.py` (`criar_monitor_padrao` e `processar_monitoramento_pet`).
+Usamos o padrão **Observer** no monitoramento de localização do pet (HU007).
 
 **Problema enfrentado:** quando o pet sai do raio, várias ações precisam acontecer (registrar a notificação, enviar e-mail ao tutor, avisar contatos de emergência). Antes, `processar_monitoramento_pet` chamava cada uma diretamente, deixando a regra de detecção acoplada a todas as reações. Adicionar uma nova reação (por exemplo, SMS) exigiria alterar a função principal.
 
-**Por que Observer:** o detector (Subject) apenas publica eventos (`SAIDA_RAIO`, `RETORNO_RAIO`, `PERDA_SINAL_GPS`). Cada reação é um observer independente, que pode ser anexado ou removido sem mexer na detecção.
+**Por que Observer:** um mesmo evento (o pet saiu do raio) interessa a várias partes do sistema, que é justamente o caso em que o padrão se aplica. O detector (Subject) apenas publica eventos (`SAIDA_RAIO`, `RETORNO_RAIO`, `PERDA_SINAL_GPS`) e não sabe quem vai reagir. Cada reação é um observer independente, que pode ser anexado ou removido sem mexer na detecção. Com isso:
+
+- Uma nova reação é só uma nova classe que herda de `Observer` e é anexada em `criar_monitor_padrao`.
+- Cada observer cuida de uma única coisa (banco, e-mail ou contatos de emergência).
+- `processar_monitoramento_pet` recebe o `monitor` como parâmetro, então os testes podem usar observers falsos e conferir os eventos disparados sem enviar e-mail de verdade.
+
+**Onde está:** `core/observers.py` (interfaces `Observer` e `Subject`), `notificacao/observers.py` (observers concretos) e `notificacao/services.py` (`criar_monitor_padrao` e `processar_monitoramento_pet`).
+
+**Onde fica evidente:** em `notificacao/services.py`, `criar_monitor_padrao` cria o `Subject` e anexa os três observers, e `processar_monitoramento_pet` só chama `monitor.notificar(...)` com o evento detectado, sem saber o que cada observer faz. O monitoramento é acionado por `_verificar_alertas` (`pet/services.py`) sempre que uma nova localização é gravada:
+
+```
+POST /pet/<id_coleira>/localizacao/ → _verificar_alertas → processar_monitoramento_pet → monitor.notificar(evento) → observer.atualizar(evento)
+```
 
 | Papel | Classe |
 |---|---|
