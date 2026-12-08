@@ -182,6 +182,21 @@ classDiagram
 
 ### Testes de unidade (principais)
 
+Para listar os métodos de teste disponíveis nos apps:
+
+```bash
+grep -rn "def test_" agendamento clinica emergencia endereco notificacao pet tutor core
+```
+
+Para rodar apenas os testes que contenham uma palavra-chave no nome, use a flag -k informando o nome do app (sem / no final):
+
+```bash
+python manage.py test endereco -k cep
+```
+> **OBS:** Também funciona sem informar o nome do app após `test`, mas por convenção utiliza-se o nome do módulo para evitar erros em ambientes como a `venv` (por exemplo, o Django tentar rodar `core/tests_e2e.py` sem o Playwright instalado).
+
+Se quiser rodar todos os testes de uma vez:
+
 ```bash
 python manage.py test agendamento clinica emergencia endereco notificacao pet tutor core.tests_observers
 ```
