@@ -37,6 +37,8 @@ def login_view(request):
         usuario = Usuario.objects.filter(email=email).first()
 
         if usuario and check_password(senha, usuario.senha_hash):
+            # Garante o registro de tutor (usuários cadastrados antes dessa correção não tinham)
+            Tutor.objects.get_or_create(id_tutor=usuario)
             request.session['id_usuario'] = usuario.id_usuario
             return redirect('core:index')
         else:

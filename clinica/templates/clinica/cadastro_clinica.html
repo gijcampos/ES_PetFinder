@@ -23,8 +23,8 @@
       <form method="post" class="form-clinica">
         {% include 'clinica/_form_clinica.html' %}
         <div class="acoes">
-          <a class="botao botao-secundario" href="{% url 'clinica:listar_clinicas' id_tutor=tutor.pk %}">Cancelar</a>
-          <button type="submit" class="botao">Cadastrar</button>
+          <a class="botao botao-secundario" href="{% url 'core:index' %}">Cancelar</a>
+          <button type="submit" class="botao">Salvar</button>
         </div>
       </form>
     </section>
