@@ -133,7 +133,6 @@ Operações testáveis: **monitoramento de saída de raio (alerta)** e **agendam
 | #12 | HU012 Localização em tempo real na tela inicial | | | |
 | #13 | HU013 Banco de dados | | | |
 | #24 | HU014 Tela de ambiente do usuário (navegação principal) | | | |
-| #__ | HU015 Envio de localização por quem encontra o pet (QR/NFC) | | | |
 
 
 ### Fluxo principal do produto
