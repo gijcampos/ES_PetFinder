@@ -85,7 +85,9 @@ docker compose up db -d            # sobe só o MySQL
 python manage.py runserver
 ```
 
-- Variáveis de ambiente / `.env`: <!-- PREENCHER: host, porta, usuário e senha do banco -->
+- Variáveis de ambiente / `.env` (opcionais, pois há padrões locais em `setup/settings.py`):
+  - Banco: `DB_HOST` (padrão `127.0.0.1`), `DB_PORT` (padrão `3307`), `DB_NAME` (`coleira_pet`), `DB_USER` (`root`), `DB_PASSWORD` (`root`).
+  - E-mail SMTP (opcional): `EMAIL_HOST`, `EMAIL_PORT` (`587`), `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS` (`true`), `EMAIL_USE_SSL` (`false`), `DEFAULT_FROM_EMAIL`.
 - Se o PowerShell bloquear a ativação do venv: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
 
 ## 4. Banco de dados
@@ -143,11 +145,23 @@ Operações testáveis: **monitoramento de saída de raio (alerta)** e **agendam
 
 ## 6. Padrão de projeto: Observer
 
-**Onde está:** `core/observers.py` (interfaces `Observer` e `Subject`), `notificacao/observers.py` (observers concretos) e `notificacao/services.py` (`criar_monitor_padrao` e `processar_monitoramento_pet`).
+Usamos o padrão **Observer** no monitoramento de localização do pet (HU007).
 
 **Problema enfrentado:** quando o pet sai do raio, várias ações precisam acontecer (registrar a notificação, enviar e-mail ao tutor, avisar contatos de emergência). Antes, `processar_monitoramento_pet` chamava cada uma diretamente, deixando a regra de detecção acoplada a todas as reações. Adicionar uma nova reação (por exemplo, SMS) exigiria alterar a função principal.
 
-**Por que Observer:** o detector (Subject) apenas publica eventos (`SAIDA_RAIO`, `RETORNO_RAIO`, `PERDA_SINAL_GPS`). Cada reação é um observer independente, que pode ser anexado ou removido sem mexer na detecção.
+**Por que Observer:** um mesmo evento (o pet saiu do raio) interessa a várias partes do sistema, que é justamente o caso em que o padrão se aplica. O detector (Subject) apenas publica eventos (`SAIDA_RAIO`, `RETORNO_RAIO`, `PERDA_SINAL_GPS`) e não sabe quem vai reagir. Cada reação é um observer independente, que pode ser anexado ou removido sem mexer na detecção. Com isso:
+
+- Uma nova reação é só uma nova classe que herda de `Observer` e é anexada em `criar_monitor_padrao`.
+- Cada observer cuida de uma única coisa (banco, e-mail ou contatos de emergência).
+- `processar_monitoramento_pet` recebe o `monitor` como parâmetro, então os testes podem usar observers falsos e conferir os eventos disparados sem enviar e-mail de verdade.
+
+**Onde está:** `core/observers.py` (interfaces `Observer` e `Subject`), `notificacao/observers.py` (observers concretos) e `notificacao/services.py` (`criar_monitor_padrao` e `processar_monitoramento_pet`).
+
+**Onde fica evidente:** em `notificacao/services.py`, `criar_monitor_padrao` cria o `Subject` e anexa os três observers, e `processar_monitoramento_pet` só chama `monitor.notificar(...)` com o evento detectado, sem saber o que cada observer faz. O monitoramento é acionado por `_verificar_alertas` (`pet/services.py`) sempre que uma nova localização é gravada:
+
+```
+POST /pet/<id_coleira>/localizacao/ → _verificar_alertas → processar_monitoramento_pet → monitor.notificar(evento) → observer.atualizar(evento)
+```
 
 | Papel | Classe |
 |---|---|
@@ -180,8 +194,23 @@ classDiagram
 
 ### Testes de unidade (principais)
 
+Para listar os métodos de teste disponíveis nos apps:
+
 ```bash
-python manage.py test agendamento notificacao pet core.tests_observers
+grep -rn "def test_" agendamento clinica emergencia endereco notificacao pet tutor core
+```
+
+Para rodar apenas os testes que contenham uma palavra-chave no nome, use a flag -k informando o nome do app (sem / no final):
+
+```bash
+python manage.py test endereco -k cep
+```
+> **OBS:** Também funciona sem informar o nome do app após `test`, mas por convenção utiliza-se o nome do módulo para evitar erros em ambientes como a `venv` (por exemplo, o Django tentar rodar `core/tests_e2e.py` sem o Playwright instalado).
+
+Se quiser rodar todos os testes de uma vez:
+
+```bash
+python manage.py test agendamento clinica emergencia endereco notificacao pet tutor core.tests_observers
 ```
 
 Não precisam do MySQL: em modo de teste o projeto usa SQLite em memória (`setup/settings.py`) e `setup/test_runner.py` liga as tabelas dos models `managed = False` só durante os testes.
@@ -199,7 +228,7 @@ Não precisam do MySQL: em modo de teste o projeto usa SQLite em memória (`setu
 Usam Playwright e abrem um navegador de verdade. Instalação, uma vez por máquina:
 
 ```bash
-pip install -r requirements-dev.txt
+pip install playwright
 python -m playwright install chromium
 ```
 
@@ -209,9 +238,7 @@ Execução:
 python manage.py test core.tests_e2e
 ```
 
-Por padrão rodam sem janela (`headless`). Para ver o navegador, use `launch(headless=False, slow_mo=500)` em `core/tests_e2e.py`.
-
-<!-- PREENCHER: resultado esperado e fluxos cobertos pelo E2E quando estiver passando. -->
+Por padrão o teste em `core/tests_e2e.py` valida o fluxo cadastro de tutor → login → tela principal (`/`). Para rodar sem janela, ajuste `launch(headless=True)` em `core/tests_e2e.py`.
 
 ## 8. Rotas principais
 
@@ -228,7 +255,7 @@ Por padrão rodam sem janela (`headless`). Para ver o navegador, use `launch(hea
 | `/emergencia/listar/<id_tutor>/` | Contatos de emergência |
 | `/clinica/listar/<id_tutor>/` | Clínicas (com status aberta/fechada) |
 | `/agendamento/`, `/agendamento/novo/`, `/agendamento/cancelar/<id>/` | Agendamentos |
-| `/notificacao/` | <!-- PREENCHER quando a tela de notificações existir --> |
+| `/notificacao/` | Central de notificações (listagem, filtro de não lidas, marcar como lida e API `/notificacao/api/`) |
 
 Exemplo de envio de localização sem a tela:
 
@@ -240,10 +267,10 @@ curl -X POST http://localhost:8081/pet/COL000001/localizacao/ \
 
 ## 9. Configuração de e-mail
 
-Os alertas usam `send_mail`. <!-- PREENCHER conforme o que a equipe definir em settings.py: -->
+Os alertas usam `send_mail` com a configuração `MAILERS` do Django 6.1 em `setup/settings.py`:
 
-- Desenvolvimento: `EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'` (o e-mail aparece no log do container).
-- Produção/demonstração: variáveis SMTP no `.env` (<!-- listar nomes das variáveis -->).
+- Desenvolvimento (sem `EMAIL_HOST` no `.env`): `django.core.mail.backends.console.EmailBackend` (os e-mails aparecem no log do terminal/container).
+- Produção/demonstração (com `EMAIL_HOST` definido no `.env`): `django.core.mail.backends.smtp.EmailBackend`, usando `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS`, `EMAIL_USE_SSL` e `DEFAULT_FROM_EMAIL`.
 
 ## 10. Fluxo de trabalho no GitHub
 
@@ -320,10 +347,11 @@ Quando algo dá errado, o Django mostra uma página amarela com o erro. Ela indi
 - A disponibilidade de horário de agendamento reaproveita `verificar_status_clinica` (horário por dia, 24 h e feriados do PR).
 - Geolocalização no navegador só funciona em `localhost` ou HTTPS.
 
-**Limitações conhecidas** <!-- PREENCHER no fim, com honestidade: o que ficou de fora e por quê. -->
+**Limitações conhecidas**
 
--
--
+- As clínicas ainda não armazenam latitude/longitude próprias no banco; no mapa ilustrativo de clínicas os pinos usam posições predefinidas.
+- A detecção de perda de sinal GPS (> 2 h sem atualização) e a limpeza de histórico com mais de 30 dias (`python manage.py limpar_historico`) não têm agendador automático (cron/Celery) configurado em produção.
+- O envio de e-mail em desenvolvimento usa o backend de console por padrão até que credenciais SMTP sejam configuradas no `.env`.
 
 ## Licença e créditos
 

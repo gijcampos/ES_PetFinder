@@ -1,0 +1,67 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meus agendamentos | PetFinder</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/agendamento.css' %}">
+</head>
+<body>
+  <header class="topo">
+    <a href="{% url 'core:index' %}" aria-label="PetFinder - voltar ao início">
+      <img class="logo" src="{% static 'core/img/PetFinder-Logo.png' %}" alt="PetFinder - Coleira Inteligente">
+    </a>
+  </header>
+
+  <main class="pagina">
+    <h1>MEUS AGENDAMENTOS</h1>
+
+    {% if messages %}
+    <ul class="mensagens" role="status">
+      {% for m in messages %}
+      <li class="{{ m.tags }}">{{ m }}</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+
+    <div class="acoes" style="margin-bottom: 16px;">
+      <a class="btn-cancelar" href="{% url 'core:index' %}">Voltar</a>
+      <a class="btn-confirmar" href="{% url 'criar_agendamento' %}">Novo agendamento</a>
+    </div>
+
+    {% if agendamentos %}
+    <section class="painel">
+      <ul>
+        {% for ag in agendamentos %}
+        <li style="margin-bottom: 16px; list-style: none;">
+          <strong>{{ ag.id_coleira.nome }}</strong> — {{ ag.get_tipo_atendimento_display }}<br>
+          Clínica: {{ ag.id_clinica.nome }}<br>
+          Data/Hora: {{ ag.data_hora|date:"d/m/Y H:i" }}
+
+          {% if ag.data_hora > agora %}
+          <form method="post" action="{% url 'reagendar_agendamento' ag.id_agendamento %}" style="margin-top: 8px; display: inline-block;">
+            {% csrf_token %}
+            <input type="datetime-local" name="data_hora" required aria-label="Nova data e hora">
+            <button type="submit" class="btn-confirmar">Reagendar</button>
+          </form>
+
+          <form method="post" action="{% url 'cancelar_agendamento' ag.id_agendamento %}" style="margin-top: 8px; display: inline-block;">
+            {% csrf_token %}
+            <button type="submit" class="btn-cancelar">Cancelar</button>
+          </form>
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% else %}
+    <section class="painel">
+      <p>Você ainda não possui agendamentos cadastrados.</p>
+    </section>
+    {% endif %}
+  </main>
+</body>
+</html>

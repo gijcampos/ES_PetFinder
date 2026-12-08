@@ -13,7 +13,7 @@
 <body>
   <header>
     <a href="{% url 'tutor:ambiente_tutor' %}" aria-label="PetFinder - voltar ao início">
-      <img class="logo" src="{% static 'img/PetFinder-Logo.png' %}" alt="PetFinder - Coleira inteligente">
+      <img class="logo" src="{% static 'core/img/PetFinder-Logo.png' %}" alt="PetFinder - Coleira inteligente">
     </a>
   </header>
 
@@ -55,7 +55,7 @@
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5M18.4 3.6a1.8 1.8 0 0 1 2.5 2.5L12 15l-3.5 1 1-3.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
                   </a>
                   <button class="icone excluir" type="submit" formaction="{% url 'excluir_emergencia' tutor.pk contato.id_contato_id %}" formnovalidate
-                          data-nome="{{ contato.id_contato.nome }}" aria-label="Excluir {{ contato.id_contato.nome }}">
+                          data-nome="{{ contato.id_contato.nome }}"{% if contato.principal %} data-principal{% endif %} aria-label="Excluir {{ contato.id_contato.nome }}">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
                   </button>
                 </td>
@@ -65,7 +65,7 @@
                 <td>{{ contato.id_contato.email }}</td>
                 <td class="principal">
                   <label class="estrela">
-                    <input type="radio" name="principal" value="{{ contato.id_contato_id }}">
+                    <input type="radio" name="principal" value="{{ contato.id_contato_id }}"{% if contato.principal %} checked{% endif %}>
                     <span class="sr-only">Definir {{ contato.id_contato.nome }} como contato principal</span>
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.6l-5.8 3.1 1.1-6.5L2.6 9.6l6.5-.9z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
                   </label>

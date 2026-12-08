@@ -185,13 +185,29 @@ class PetViewsAndApisUnitTest(TestCase):
 
     @patch("pet.views.render", return_value=HttpResponse("OK"))
     def test_listar_pets(self, mock_render):
+        resp_anonimo = self.client.get(reverse("pet:listar_pets"))
+        self.assertRedirects(resp_anonimo, reverse("tutor:login"), fetch_redirect_response=False)
+
+        outro_usuario = Usuario.objects.create(
+            nome="Outro Tutor",
+            email="outro.lista@teste.com",
+            telefone="44988887777",
+            senha_hash="hash_outro",
+        )
+        outro_tutor = Tutor.objects.create(id_tutor=outro_usuario, modo_fora_cidade=False)
+        pet_outro = Pet.objects.create(id_coleira="COL000099", nome="Bob", especie="Cachorro")
+        PetTutor.objects.create(id_coleira=pet_outro, id_tutor=outro_tutor)
+
+        self._autenticar_sessao(self.usuario.pk)
         response = self.client.get(reverse("pet:listar_pets"))
         self.assertEqual(response.status_code, 200)
         contexto = mock_render.call_args[0][2]
         self.assertIn(self.pet, contexto["pets"])
+        self.assertNotIn(pet_outro, contexto["pets"])
 
     @patch("pet.views.render", return_value=HttpResponse("OK"))
     def test_cadastrar_pets_get_e_post_valido(self, mock_render):
+        self._autenticar_sessao(self.usuario.pk)
         url = reverse("pet:cadastrar_pets")
 
         resp_get = self.client.get(url)
@@ -210,8 +226,32 @@ class PetViewsAndApisUnitTest(TestCase):
         self.assertTrue(Pet.objects.filter(id_coleira="COL000011", nome="Mia").exists())
         self.assertTrue(PetTutor.objects.filter(id_coleira_id="COL000011", id_tutor=self.tutor).exists())
 
+    def test_cadastrar_pet_valida_obrigatorios_e_coleira_unica(self):
+        self._autenticar_sessao(self.usuario.pk)
+        url = reverse("pet:cadastrar_pets")
+
+        # Sem espécie (obrigatória na HU003)
+        resp_sem_especie = self.client.post(url, data={
+            "id_coleira": "COL000012",
+            "nome": "Bidu",
+            "especie": "",
+        })
+        self.assertEqual(resp_sem_especie.status_code, 200)
+        self.assertFalse(Pet.objects.filter(id_coleira="COL000012").exists())
+
+        # Coleira já vinculada a outro pet (mesmo em minúsculas ou com #)
+        resp_dup = self.client.post(url, data={
+            "id_coleira": "#col000010",
+            "nome": "Clone",
+            "especie": "Cachorro",
+        })
+        self.assertEqual(resp_dup.status_code, 200)
+        self.assertEqual(Pet.objects.filter(id_coleira="COL000010").count(), 1)
+        self.assertEqual(Pet.objects.get(id_coleira="COL000010").nome, "Thor")
+
     @patch("pet.views.render", return_value=HttpResponse("OK"))
     def test_editar_pets_get_e_post(self, mock_render):
+        self._autenticar_sessao(self.usuario.pk)
         url = reverse("pet:editar_pets", args=[self.pet.id_coleira])
 
         resp_get = self.client.get(url)
@@ -232,12 +272,34 @@ class PetViewsAndApisUnitTest(TestCase):
         self.assertEqual(self.pet.nome, "Thor Atualizado")
         self.assertEqual(self.pet.idade, 5)
 
-    @patch("pet.views.render", return_value=HttpResponse("OK"))
-    def test_excluir_pets_get_e_post(self, mock_render):
+    def test_editar_e_excluir_bloqueiam_outro_tutor(self):
+        outro_usuario = Usuario.objects.create(
+            nome="Invasor",
+            email="invasor@teste.com",
+            telefone="44988886666",
+            senha_hash="hash_invasor",
+        )
+        Tutor.objects.create(id_tutor=outro_usuario, modo_fora_cidade=False)
+        self._autenticar_sessao(outro_usuario.pk)
+
+        resp_edit = self.client.post(
+            reverse("pet:editar_pets", args=[self.pet.id_coleira]),
+            data={"nome": "Hackeado", "especie": "Gato"},
+        )
+        self.assertRedirects(resp_edit, reverse("pet:listar_pets"), fetch_redirect_response=False)
+        self.pet.refresh_from_db()
+        self.assertEqual(self.pet.nome, "Thor")
+
+        resp_del = self.client.post(reverse("pet:excluir_pets", args=[self.pet.id_coleira]))
+        self.assertRedirects(resp_del, reverse("pet:listar_pets"), fetch_redirect_response=False)
+        self.assertTrue(Pet.objects.filter(id_coleira=self.pet.id_coleira).exists())
+
+    def test_excluir_pets_get_e_post(self):
+        self._autenticar_sessao(self.usuario.pk)
         url = reverse("pet:excluir_pets", args=[self.pet.id_coleira])
 
         resp_get = self.client.get(url)
-        self.assertEqual(resp_get.status_code, 200)
+        self.assertRedirects(resp_get, reverse("pet:listar_pets"), fetch_redirect_response=False)
 
         resp_post = self.client.post(url)
         self.assertRedirects(resp_post, reverse("pet:listar_pets"), fetch_redirect_response=False)
@@ -368,3 +430,40 @@ class PetViewsAndApisUnitTest(TestCase):
             reverse("pet:api_historico_localizacao_pet", args=["COL999999"])
         )
         self.assertEqual(resp_historico.status_code, 404)
+
+    def test_cadastro_edicao_e_exibicao_campo_observacao(self):
+        self._autenticar_sessao(self.usuario.pk)
+        resp = self.client.post(
+            reverse("pet:cadastrar_pets"),
+            {
+                "id_coleira": "COL000777",
+                "nome": "Rex",
+                "especie": "Cachorro",
+                "raca": "Vira-lata",
+                "idade": 3,
+                "observacao": "Alérgico a frango",
+            },
+        )
+        self.assertRedirects(resp, reverse("pet:listar_pets"), fetch_redirect_response=False)
+        pet = Pet.objects.get(pk="COL000777")
+        self.assertEqual(pet.observacao, "Alérgico a frango")
+
+        # Edição preserva e atualiza observacao
+        resp_edit = self.client.post(
+            reverse("pet:editar_pets", args=["COL000777"]),
+            {
+                "nome": "Rex",
+                "especie": "Cachorro",
+                "raca": "Vira-lata",
+                "idade": 4,
+                "observacao": "Toma remédio às 18h",
+            },
+        )
+        self.assertRedirects(resp_edit, reverse("pet:listar_pets"), fetch_redirect_response=False)
+        pet.refresh_from_db()
+        self.assertEqual(pet.observacao, "Toma remédio às 18h")
+
+        # Página pública da coleira exibe a observação
+        resp_pub = self.client.get(reverse("pet:pet_encontrado", args=["COL000777"]))
+        self.assertEqual(resp_pub.status_code, 200)
+        self.assertContains(resp_pub, "Toma remédio às 18h")

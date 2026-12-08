@@ -47,11 +47,14 @@
         <a class="atalho" href="{% url 'clinica:listar_clinicas' usuario.id_usuario %}">
           <strong>Clínicas abertas</strong><span>Veja quais clínicas estão abertas agora</span>
         </a>
-        <a class="atalho" href="{% url 'criar_agendamento' %}">
-          <strong>Agendamentos</strong><span>Consultas e atendimentos</span>
+        <a class="atalho" href="{% url 'listar_agendamentos' %}">
+          <strong>Agendamentos</strong><span>Consultas, reagendar e cancelar</span>
         </a>
-        <a class="atalho" href="{% url 'core:mapa' %}">
+        <a class="atalho" href="{% if pet_historico %}{% url 'pet:historico_localizacao' pet_historico.id_coleira %}{% else %}{% url 'pet:listar_pets' %}{% endif %}">
           <strong>Histórico de localização</strong><span>O trajeto diário do seu pet</span>
+        </a>
+        <a class="atalho" href="{% url 'notificacao:listar' %}">
+          <strong>Notificações{% if total_nao_lidas %} ({{ total_nao_lidas }}){% endif %}</strong><span>Alertas de saída de raio e avisos</span>
         </a>
       </nav>
     </div>

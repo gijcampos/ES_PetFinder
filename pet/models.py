@@ -10,6 +10,7 @@ class Pet(models.Model):
     raca = models.CharField(max_length = 50, blank = True, null = True)
     # TINYINT UNSIGNED
     idade = models.PositiveSmallIntegerField(blank = True, null = True)
+    observacao = models.CharField(max_length = 255, blank = True, null = True)
 
     class Meta:
         db_table = 'pet'

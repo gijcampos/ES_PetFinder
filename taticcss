@@ -1,8 +1,0 @@
-ache e conserte o botão[35mclinica/templates/clinica/cadastro_clinica.html[m[36m:[m[32m1[m[36m:[m{% load [1;31mstatic[m %}
-[35mclinica/templates/clinica/cadastro_clinica.html[m[36m:[m[32m9[m[36m:[m  <link rel="preconnect" href="https://fonts.g[1;31mstatic[m.com" crossorigin>
-[35mclinica/templates/clinica/cadastro_clinica.html[m[36m:[m[32m11[m[36m:[m  <link rel="stylesheet" href="{% [1;31mstatic[m 'css/cadastrar_clinica.css' %}">
-[35mclinica/templates/clinica/cadastro_clinica.html[m[36m:[m[32m16[m[36m:[m  <a href="{% [1;31murl '[mcore:index' %}" aria-label="PetFinder - voltar ao início">
-[35mclinica/templates/clinica/cadastro_clinica.html[m[36m:[m[32m17[m[36m:[m    <img class="logo" src="{% [1;31mstatic[m 'core/img/PetFinder-Logo.png' %}" alt="PetFinder - Coleira inteligente"
-[35mclinica/templates/clinica/cadastro_clinica.html[m[36m:[m[32m29[m[36m:[m  <form class="cartao" id="form" method="post" action="{% [1;31murl '[mclinica:cadastrar_clinica' tutor.pk %}" novalidate autocomplete="off">
-[35mclinica/templates/clinica/cadastro_clinica.html[m[36m:[m[32m92[m[36m:[m        <button type="button" class="cancelar" id="cancel" data-url="{% [1;31murl '[mcore:index' %}">Cancelar</button>
-[35mclinica/templates/clinica/cadastro_clinica.html[m[36m:[m[32m113[m[36m:[m<script src="{% [1;31mstatic[m 'js/cadastrar_clinica.js' %}"></script>

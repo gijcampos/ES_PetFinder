@@ -1,9 +1,14 @@
+import logging
 from django.shortcuts import render, redirect, get_object_or_404
+from django.db import transaction
 from django.contrib.auth.hashers import make_password, check_password
 from django.contrib import messages
 from .models import Usuario, Tutor
 from .forms import CadastroForm, PerfilForm
 from emergencia.models import ContatoEmergencia
+from emergencia.services import notificar_ativacao_modo_fora_cidade
+
+logger = logging.getLogger(__name__)
 
 # ===== Cadastro =====
 
@@ -11,11 +16,11 @@ def cadastro(request):
     if request.method == 'POST':
         form = CadastroForm(request.POST)
         if form.is_valid():
-            usuario = form.save(commit=False)
-            usuario.senha_hash = make_password(form.cleaned_data['senha'])
-            usuario.save()
-            # Todo usuário cadastrado por esta tela é um tutor
-            Tutor.objects.get_or_create(id_tutor=usuario)
+            with transaction.atomic():
+                usuario = form.save(commit=False)
+                usuario.senha_hash = make_password(form.cleaned_data['senha'])
+                usuario.save()
+                Tutor.objects.get_or_create(id_tutor=usuario)
             return redirect('tutor:login')
     else:
         form = CadastroForm()
@@ -66,7 +71,8 @@ def editar_perfil(request, id):
     else:
         form = PerfilForm(instance=cadastro)
 
-    return render(request, 'tutor/meu_perfil.html', {'form': form, 'cadastro': cadastro})
+    tutor = Tutor.objects.filter(pk=id).first()
+    return render(request, 'tutor/meu_perfil.html', {'form': form, 'cadastro': cadastro, 'tutor': tutor})
 
 
 def excluir_perfil(request, id):
@@ -87,6 +93,15 @@ def excluir_perfil(request, id):
 # ===== Modo fora da cidade =====
 
 def alternar_modo_fora_cidade(request, id_tutor):
+    id_usuario = request.session.get('id_usuario')
+    if not id_usuario:
+        return redirect('tutor:login')
+    if id_usuario != id_tutor:
+        return redirect('core:index')
+
+    if request.method != 'POST':
+        return redirect('tutor:editar_perfil', id=id_tutor)
+
     tutor = get_object_or_404(Tutor, pk=id_tutor)
 
     if not tutor.modo_fora_cidade:
@@ -99,11 +114,17 @@ def alternar_modo_fora_cidade(request, id_tutor):
             return redirect('cadastro_emergencia', id_tutor=tutor.pk)
 
     tutor.modo_fora_cidade = not tutor.modo_fora_cidade
-    tutor.save()
+    tutor.save(update_fields=['modo_fora_cidade'])
+
+    if tutor.modo_fora_cidade:
+        try:
+            notificar_ativacao_modo_fora_cidade(tutor)
+        except Exception:
+            logger.exception('Falha ao notificar contatos de emergência do tutor %s', tutor.pk)
 
     status = "ativado" if tutor.modo_fora_cidade else "desativado"
     messages.success(request, f"Modo 'Fora da cidade' {status} com sucesso!")
-    return redirect('core:index')
+    return redirect('tutor:editar_perfil', id=tutor.pk)
 
 
 # ===== Ambiente (o index do core cumpre esse papel) =====

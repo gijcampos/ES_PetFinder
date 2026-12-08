@@ -73,6 +73,23 @@
       </section>
 
       <aside class="cartao exclusao" aria-labelledby="titulo-exclusao">
+        {% if tutor %}
+        <div style="margin-bottom: 24px;">
+          <h2>Modo fora da cidade</h2>
+          <p>
+            Status atual:
+            <strong>{% if tutor.modo_fora_cidade %}Ativo{% else %}Inativo{% endif %}</strong>.
+            Quando ativo, seus contatos de emergência são avisados se o pet sair do raio seguro.
+          </p>
+          <form method="post" action="{% url 'tutor:alternar_modo_fora_cidade' cadastro.id_usuario %}" style="margin-top: 10px;">
+            {% csrf_token %}
+            <button class="botao {% if tutor.modo_fora_cidade %}vermelho{% else %}verde{% endif %}" type="submit">
+              {% if tutor.modo_fora_cidade %}Desativar modo fora da cidade{% else %}Ativar modo fora da cidade{% endif %}
+            </button>
+          </form>
+        </div>
+        {% endif %}
+
         <h2 id="titulo-exclusao">Excluir conta</h2>
         <p>Remove permanentemente seus dados e os pets cadastrados.</p>
         <div class="acoes">
