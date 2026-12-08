@@ -1,0 +1,13 @@
+# Python / Django cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.venv/
+env/
+venv/
+db.sqlite3
+.idea/
+.vscode/
+.env
+__pycache__/

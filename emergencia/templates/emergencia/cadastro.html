@@ -1,0 +1,118 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastro de Contato de Emergência</title>
+    <link rel="precconnect" href="https://fonts.googleapis.com">
+    <link rel="precconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/emergencia.css' %}">
+</head>
+<body>
+  <header>
+    <a href="{% url 'core:index' %}" aria-label="PetFinder - voltar ao início">
+      <img class="logo" src="{% static 'core/img/PetFinder-Logo.png' %}" alt="PetFinder - Coleira inteligente">
+    </a>
+  </header>
+ 
+  <main>
+    <section class="cartao">
+      <h1>{% if contato %}Edite seu contato de emergência!{% else %}Cadastre seu contato de emergência!{% endif %}</h1>
+ 
+      <form id="form-contato" method="post">
+        {% csrf_token %}
+        {% if form.errors %}
+        <ul class="erros" role="alert">
+          {% for campo in form %}{% for erro in campo.errors %}<li>{{ campo.label }}: {{ erro }}</li>{% endfor %}{% endfor %}
+          {% for erro in form.non_field_errors %}<li>{{ erro }}</li>{% endfor %}
+        </ul>
+        {% endif %}
+        <div class="grade">
+          <div class="nome">
+            <label for="nome">Nome*</label>
+            <input class="campo" id="nome" name="nome" type="text" autocomplete="off" required
+                   value="{{ form.nome.value|default_if_none:'' }}"{% if form.nome.field.disabled %} disabled{% endif %}>
+          </div>
+ 
+          <div class="parentesco">
+            <label for="parentesco">Parentesco*</label>
+            <input class="campo" id="parentesco" name="parentesco" type="text"
+                   list="lista-parentesco" autocomplete="off" required
+                   value="{{ form.parentesco.value|default_if_none:'' }}">
+            <datalist id="lista-parentesco">
+              {% for valor, rotulo in form.parentesco.field.choices %}{% if valor %}
+              <option value="{{ valor }}">{% endif %}{% endfor %}
+            </datalist>
+          </div>
+ 
+          <div class="telefone">
+            <label for="telefone">Telefone*</label>
+            <input class="campo" id="telefone" name="telefone" type="tel"
+                   placeholder="(44) 99999-9999" inputmode="tel" autocomplete="off"
+                   pattern="\(?\d{2}\)?\s?\d{4,5}-?\d{4}"
+                   title="Digite o telefone com DDD, por exemplo (44) 99999-9999" required
+                   value="{{ form.telefone.value|default_if_none:'' }}"{% if form.telefone.field.disabled %} disabled{% endif %}>
+          </div>
+ 
+          <div class="email">
+            <label for="email">E-mail*</label>
+            <input class="campo" id="email" name="email" type="email" autocomplete="off" required
+                   value="{{ form.email.value|default_if_none:'' }}"{% if form.email.field.disabled %} disabled{% endif %}>
+          </div>
+ 
+          <fieldset class="principal">
+            <legend>Contato de emergência principal?*</legend>
+            <div class="opcoes">
+              <label class="opcao">
+                <input type="radio" name="principal" value="sim" required{% if form.principal.value == 'sim' %} checked{% endif %}> Sim
+              </label>
+              <label class="opcao">
+                <input type="radio" name="principal" value="nao"{% if form.principal.value != 'sim' %} checked{% endif %}> Não
+              </label>
+            </div>
+          </fieldset>
+        </div>
+ 
+        <div class="rodape">
+          <p class="obrigatorio">*Campos obrigatórios</p>
+          <div class="acoes">
+            <a class="cancelar" href="{% if contato %}{% url 'listar_emergencia' contato.id_tutor_id %}{% else %}{% url 'listar_emergencia' tutor.pk %}{% endif %}">Cancelar</a>
+            <button type="submit" class="salvar">Salvar</button>
+          </div>
+        </div>
+      </form>
+    </section>
+</main>
+
+  <script>
+    // O banco guarda o telefone só com os 11 dígitos: tira parênteses, espaço e traço antes de enviar.
+    document.getElementById("form-contato").addEventListener("submit", () => {
+      const telefone = document.getElementById("telefone");
+      if (!telefone.disabled) telefone.value = telefone.value.replace(/\D/g, "");
+    });
+  </script>
+  {% if messages %}
+  <!-- Pop-up com as mensagens do sistema (sucesso ou aviso) -->
+  <dialog class="popup" id="popup-mensagem" aria-labelledby="popup-mensagem-titulo">
+    {% for m in messages %}{% if forloop.first %}<h2 id="popup-mensagem-titulo">{% if m.level_tag == 'error' or m.level_tag == 'warning' %}Atenção{% else %}Tudo certo!{% endif %}</h2>{% endif %}
+    <p>{{ m }}</p>{% if 'ir_ambiente' in m.extra_tags %}<span hidden data-ir-ambiente></span>{% endif %}{% endfor %}
+    <div class="popup-botoes">
+      <button type="button" class="popup-ok" id="popup-mensagem-ok">OK</button>
+    </div>
+  </dialog>
+  <script>
+    {
+      const popupMensagem = document.getElementById("popup-mensagem");
+      const irAmbiente = popupMensagem.querySelector("[data-ir-ambiente]");
+      document.getElementById("popup-mensagem-ok").addEventListener("click", () => {
+        popupMensagem.close();
+        if (irAmbiente) window.location.href = "{% url 'core:index' %}";
+      });
+      popupMensagem.showModal();
+    }
+  </script>
+  {% endif %}
+</body>
+</html>

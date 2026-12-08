@@ -1,0 +1,128 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PetFinder | Lista de contatos de emergência</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/lista-contatos.css' %}">
+</head>
+<body>
+  <header>
+    <a href="{% url 'tutor:ambiente_tutor' %}" aria-label="PetFinder - voltar ao início">
+      <img class="logo" src="{% static 'core/img/PetFinder-Logo.png' %}" alt="PetFinder - Coleira inteligente">
+    </a>
+  </header>
+
+  <main>
+    <section class="cartao">
+      <div class="titulo-linha">
+        <h1>Lista de contatos cadastrados</h1>
+        <a class="adicionar" href="{% url 'cadastro_emergencia' tutor.pk %}">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+            <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+          </svg>
+          Adicionar contato de emergência
+        </a>
+      </div>
+
+      <form id="form-lista" method="post" action="{% url 'listar_emergencia' tutor.pk %}">
+        {% csrf_token %}
+        <div class="tabela-rolagem">
+          <table class="tabela">
+            <colgroup>
+              <col class="c-acoes"><col class="c-nome"><col class="c-telefone"><col class="c-parentesco">
+              <col class="c-email"><col class="c-principal">
+            </colgroup>
+            <thead>
+              <tr>
+                <th><span class="sr-only">Ações</span></th>
+                <th scope="col">Nome do contato</th>
+                <th scope="col">Telefone</th>
+                <th scope="col">Parentesco</th>
+                <th scope="col">E-mail</th>
+                <th scope="col"><span class="sr-only">Contato principal</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for contato in contatos %}
+              <tr>
+                <td class="acoes">
+                  <a class="icone" href="{% url 'editar_emergencia' tutor.pk contato.id_contato_id %}" aria-label="Editar {{ contato.id_contato.nome }}">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5M18.4 3.6a1.8 1.8 0 0 1 2.5 2.5L12 15l-3.5 1 1-3.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </a>
+                  <button class="icone excluir" type="submit" formaction="{% url 'excluir_emergencia' tutor.pk contato.id_contato_id %}" formnovalidate
+                          data-nome="{{ contato.id_contato.nome }}"{% if contato.principal %} data-principal{% endif %} aria-label="Excluir {{ contato.id_contato.nome }}">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </button>
+                </td>
+                <td>{{ contato.id_contato.nome }}</td>
+                <td>{{ contato.id_contato.telefone }}</td>
+                <td>{{ contato.get_parentesco_display }}</td>
+                <td>{{ contato.id_contato.email }}</td>
+                <td class="principal">
+                  <label class="estrela">
+                    <input type="radio" name="principal" value="{{ contato.id_contato_id }}"{% if contato.principal %} checked{% endif %}>
+                    <span class="sr-only">Definir {{ contato.id_contato.nome }} como contato principal</span>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.6l-5.8 3.1 1.1-6.5L2.6 9.6l6.5-.9z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+                  </label>
+                </td>
+              </tr>
+              {% empty %}
+              <tr class="vazio">
+                <td colspan="6">Nenhum contato cadastrado.</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="rodape">
+          <p class="dica">A estrela marca o contato de emergência principal. Clique em Salvar para confirmar a mudança.</p>
+          <div class="acoes-pagina">
+            <a class="voltar" href="{% url 'tutor:ambiente_tutor' %}">Voltar</a>
+            <button type="submit" class="salvar">Salvar</button>
+          </div>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <!-- Confirmação antes de excluir (sem JavaScript, o botão da lixeira envia direto) -->
+  <dialog class="popup" id="popup-excluir" aria-labelledby="popup-titulo">
+    <h2 id="popup-titulo">Excluir contato?</h2>
+    <p id="popup-texto"></p>
+    <div class="popup-botoes">
+      <button type="button" class="cancelar" id="popup-cancelar">Cancelar</button>
+      <button type="button" class="confirmar" id="popup-confirmar">Excluir</button>
+    </div>
+  </dialog>
+
+  <script src="{% static 'js/lista_contatos.js' %}"></script>
+
+  {% if messages %}
+  <!-- Pop-up com as mensagens do sistema (sucesso ou aviso) -->
+  <dialog class="popup" id="popup-mensagem" aria-labelledby="popup-mensagem-titulo">
+    {% for m in messages %}{% if forloop.first %}<h2 id="popup-mensagem-titulo">{% if m.level_tag == 'error' or m.level_tag == 'warning' %}Atenção{% else %}Tudo certo!{% endif %}</h2>{% endif %}
+    <p>{{ m }}</p>{% if 'ir_ambiente' in m.extra_tags %}<span hidden data-ir-ambiente></span>{% endif %}{% endfor %}
+    <div class="popup-botoes">
+      <button type="button" class="popup-ok" id="popup-mensagem-ok">OK</button>
+    </div>
+  </dialog>
+  <script>
+    {
+      const popupMensagem = document.getElementById("popup-mensagem");
+      const irAmbiente = popupMensagem.querySelector("[data-ir-ambiente]");
+      document.getElementById("popup-mensagem-ok").addEventListener("click", () => {
+        popupMensagem.close();
+        if (irAmbiente) window.location.href = "{% url 'core:index' %}";
+      });
+      popupMensagem.showModal();
+    }
+  </script>
+  {% endif %}
+</body>
+</html>

@@ -1,0 +1,191 @@
+/* Telas de cadastro e edição de clínica, no mesmo padrão das outras telas de cadastro */
+:root {
+  --azul: #033960;
+  --cartao: #a1717d;
+  --campo: #d9d9d9;
+  --branco: #ffffff;
+  --vermelho: #d00000;
+  --verde: #049a1a;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-family: "Montserrat", sans-serif;
+  color: var(--branco);
+  background: var(--azul);
+}
+
+header {
+  min-height: 170px;
+  display: flex;
+  align-items: center;
+  padding: 12px clamp(20px, 5vw, 56px);
+  background-color: var(--branco);
+  background-image: url("/static/core/img/pagina-patinhas-clara.png");
+  background-size: cover;
+  background-position: top left;
+}
+.logo { display: block; height: clamp(100px, 20vw, 134px); width: auto; max-width: 100%; }
+
+main { flex: 1; display: flex; padding: 14px; }
+
+.cartao {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(20px, 3vw, 40px) clamp(20px, 3.5vw, 48px);
+  background: var(--cartao);
+  border-radius: 28px;
+}
+.form-clinica { flex: 1; display: flex; flex-direction: column; }
+
+h1 {
+  margin-bottom: 8px;
+  font-weight: 300;
+  font-size: clamp(1.6rem, 4.4vw, 3rem);
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.grade {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  grid-auto-flow: row dense;
+  gap: 24px 24px;
+  padding: 0 6px;
+}
+.campo-nome      { grid-column: 1 / span 6; }
+.campo-telefone  { grid-column: 8 / span 3; }
+.campo-endereco  { grid-column: 1 / span 9; }
+.campo-preferida { grid-column: 1 / -1; }
+.horarios        { grid-column: 1 / -1; }
+.grade > * { min-width: 0; }
+
+label, legend {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 1.25rem;
+  font-weight: 400;
+}
+
+.grade input[type="text"],
+.grade input[type="time"] {
+  width: 100%;
+  height: 39px;
+  padding: 0 12px;
+  font: inherit;
+  font-size: 1rem;
+  color: #222;
+  background: var(--campo);
+  border: 2px solid transparent;
+  border-radius: 4px;
+}
+.grade input:user-invalid { border-color: var(--vermelho); }
+
+/* Checkbox de clínica favorita, igual às opções da tela de contato de emergência */
+.opcao {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+.opcao input {
+  appearance: none;
+  -webkit-appearance: none;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  background: var(--campo);
+  border-radius: 2px;
+  cursor: pointer;
+}
+.opcao input:checked::after {
+  content: "✓";
+  font-size: 14px;
+  line-height: 1;
+  color: #222;
+}
+
+/* Horário de funcionamento */
+.horarios { min-width: 0; border: 0; }
+.dica { margin-bottom: 12px; font-size: 1rem; font-weight: 300; }
+.dias {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
+  gap: 14px 40px;
+}
+.linha-dia {
+  display: grid;
+  grid-template-columns: 90px auto minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+.linha-dia label { margin: 0; font-size: 1rem; }
+.nome-dia { font-size: 1.1rem; font-weight: 500; }
+
+.grade input:focus-visible, .opcao input:focus-visible,
+button:focus-visible, .acoes a:focus-visible {
+  outline: 3px solid var(--branco);
+  outline-offset: 2px;
+}
+
+.rodape {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: auto;
+  padding-top: 22px;
+}
+.obrigatorio { font-size: 1rem; font-weight: 300; }
+
+.acoes { display: flex; gap: 38px; margin-left: auto; padding-right: 6px; }
+
+button, .acoes a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  width: 152px;
+  height: 40px;
+  font: inherit;
+  font-size: 1.1rem;
+  color: var(--branco);
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.cancelar { background: var(--vermelho); }
+.salvar   { background: var(--verde); }
+.cancelar:hover { background: #a80000; }
+.salvar:hover   { background: #037814; }
+
+/* Erros devolvidos pelo Django ao salvar */
+.erros {
+  margin-bottom: 14px;
+  padding: 10px 16px 10px 32px;
+  color: #222;
+  background: #ffe1e1;
+  border: 1px solid var(--vermelho);
+  border-radius: 12px;
+}
+
+@media (max-width: 760px) {
+  .campo-nome, .campo-telefone, .campo-endereco { grid-column: 1 / -1; }
+  .dias { grid-template-columns: 1fr; }
+  .acoes { width: 100%; gap: 16px; }
+  button, .acoes a { flex: 1; width: auto; }
+}
+
+@media (max-width: 420px) {
+  .linha-dia { grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr); }
+  .nome-dia { grid-column: 1 / -1; }
+}

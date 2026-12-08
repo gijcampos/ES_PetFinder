@@ -1,0 +1,36 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PetFinder | Editar clínica</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'clinica/css/cadastro-clinica.css' %}">
+</head>
+<body>
+  <header>
+    <a href="{% url 'core:index' %}" aria-label="PetFinder - voltar ao início">
+      <img class="logo" src="{% static 'core/img/PetFinder-Logo.png' %}" alt="PetFinder - Coleira inteligente">
+    </a>
+  </header>
+
+  <main>
+    <section class="cartao">
+      <h1>Edite sua clínica: {{ clinica.nome }}</h1>
+      <form method="post" class="form-clinica">
+        {% include 'clinica/_form_clinica.html' %}
+        <div class="rodape">
+          <p class="obrigatorio">*Campos obrigatórios</p>
+          <div class="acoes">
+            <a class="cancelar" href="{% url 'clinica:listar_clinicas' id_tutor=id_tutor %}">Cancelar</a>
+            <button type="submit" class="salvar">Salvar</button>
+          </div>
+        </div>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

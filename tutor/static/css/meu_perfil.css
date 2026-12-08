@@ -1,0 +1,165 @@
+/* Tela "Meu perfil", no mesmo padrão das outras telas (cabeçalho, cartão rosa, botões).
+   Depende de cadastro.css (variáveis, .entrada, .botao e o modal de exclusão). */
+
+:root {
+  --cartao: #a1717d;
+  --verde: #049a1a;
+  --vermelho: #d00000;
+}
+
+body { font-family: "Montserrat", sans-serif; }
+
+/* Cabeçalho padrão */
+.topo {
+  min-height: 170px;
+  display: flex;
+  align-items: center;
+  padding: 12px clamp(20px, 5vw, 56px);
+  background-position: top left;
+}
+.logo { height: clamp(100px, 20vw, 134px); max-width: 100%; }
+
+/* Cartão rosa ocupando a tela, igual às outras telas */
+.pagina-perfil { flex: 1; display: flex; min-width: 0; padding: 14px; }
+
+.cartao-perfil {
+  flex: 1;
+  max-width: none;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(20px, 3vw, 40px) clamp(20px, 3.5vw, 48px);
+  border-radius: 28px;
+}
+
+.cartao-perfil h1 {
+  margin-bottom: 16px;
+  font-weight: 300;
+  font-size: clamp(1.6rem, 4.4vw, 3rem);
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.colunas {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 40px;
+  align-items: start;
+}
+
+/* Dados do perfil */
+.cabecalho-perfil {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 56px;
+  height: 56px;
+  font: 700 1.9rem "Montserrat", sans-serif;
+  color: #3d6a8c;
+  background: var(--campo);
+  border-radius: 50%;
+}
+.cabecalho-perfil h2 { font-size: 1.8rem; font-weight: 400; }
+
+label { font-size: 1.25rem; font-weight: 400; margin-bottom: 2px; }
+
+.entrada {
+  height: 39px;
+  padding: 0 12px;
+  font: 400 1rem "Montserrat", sans-serif;
+  color: #222;
+  border: 2px solid transparent;
+  border-radius: 4px;
+}
+.entrada[readonly] { cursor: default; }
+.entrada.invalido { border-color: var(--vermelho); }
+
+.acoes-perfil { display: flex; justify-content: flex-end; margin-top: 6px; }
+
+/* Modo fora da cidade e exclusão de conta */
+.exclusao {
+  display: flex;
+  flex-direction: column;
+  padding-left: 40px;
+  border-left: 1px solid rgba(255, 255, 255, 0.45);
+}
+.exclusao h2 { font-size: 1.8rem; font-weight: 400; }
+.exclusao p { margin: 8px 0 14px; font-size: 1rem; line-height: 1.4; }
+.exclusao .acoes { display: flex; }
+.bloco-fora-cidade { margin-bottom: 32px; }
+
+/* Botões redondos padrão */
+.botao {
+  min-width: 152px;
+  height: 40px;
+  font: 400 1.1rem "Montserrat", sans-serif;
+}
+.botao.verde { background: var(--verde); }
+.botao.vermelho { background: var(--vermelho); }
+.botao.verde:hover { background: #037814; filter: none; }
+.botao.vermelho:hover { background: #a80000; filter: none; }
+
+.rodape {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: auto;
+  padding: 24px 6px 0;
+}
+
+/* Modais menores (confirmação de exclusão) */
+.modal.pequeno { padding: 22px 24px 24px; }
+.modal.pequeno h2 { font-size: 2.2rem; }
+.modal.pequeno p { font-size: 1.15rem; }
+.modal .botoes { justify-content: center; gap: 32px; margin-top: 12px; }
+.modal .botao { min-width: 91px; height: 39px; }
+
+button.fechar { cursor: pointer; }
+
+/* Pop-up de mensagens, igual ao da tela de login */
+.popup {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  height: fit-content;
+  width: min(92vw, 420px);
+  padding: 28px 24px 24px;
+  text-align: center;
+  font-family: "Montserrat", sans-serif;
+  color: var(--azul);
+  background: var(--branco);
+  border: 0;
+  border-radius: 24px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+}
+.popup::backdrop { background: rgba(3, 57, 96, 0.65); }
+.popup h2 { font-size: 1.5rem; font-weight: 500; }
+.popup p { margin-top: 8px; font-size: 1rem; }
+.popup-botoes { display: flex; justify-content: center; margin-top: 22px; }
+.popup-ok {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 130px;
+  height: 40px;
+  font: inherit;
+  font-size: 1.1rem;
+  color: var(--branco);
+  background: #049a1a;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.popup-ok:hover { background: #037814; }
+.popup-ok:focus-visible { outline: 3px solid var(--azul); outline-offset: 2px; }
+
+@media (max-width: 800px) {
+  .colunas { grid-template-columns: 1fr; gap: 28px; }
+  .exclusao { padding-left: 0; padding-top: 24px; border-left: 0; border-top: 1px solid rgba(255, 255, 255, 0.45); }
+  .rodape .botao { flex: 1; }
+}

@@ -1,0 +1,150 @@
+:root {
+  --azul: #033960;
+  --rosa: #d18a8a;
+  --rosa-pata: #e8c3bf;
+  --branco: #ffffff;
+}
+
+* { 
+  box-sizing: border-box; 
+  margin: 0; 
+  padding: 0; 
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 20px;
+  font-family: "Inter", sans-serif;
+  color: var(--azul);
+  background-color: var(--branco);
+  /* O caminho da imagem foi alterado para referenciar a pasta img corretamente */
+  background-image: url("/static/core/img/pagina-patinhas.png");
+  background-size: cover;
+}
+
+.login {
+  width: 100%;
+  max-width: 640px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.logo {
+  display: block;
+  height: clamp(140px, 38vh, 380px);
+  width: auto;
+  max-width: 100%;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+form {
+  width: 100%;
+  max-width: 440px;
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.campo {
+  width: 100%;
+  height: 52px;
+  padding: 0 24px;
+  font: inherit;
+  font-size: 1.05rem;
+  color: var(--branco);
+  background: var(--azul);
+  border: 2px solid var(--azul);
+  border-radius: 999px;
+}
+
+.campo::placeholder { color: rgba(255, 255, 255, 0.75); }
+
+.campo:-webkit-autofill {
+  -webkit-text-fill-color: var(--branco);
+  -webkit-box-shadow: 0 0 0 100px var(--azul) inset;
+  caret-color: var(--branco);
+}
+
+.campo:focus-visible,
+.botao:focus-visible,
+.cadastro:focus-visible {
+  outline: 3px solid var(--rosa);
+  outline-offset: 3px;
+}
+
+.botao {
+  height: 68px;
+  font: inherit;
+  font-size: 1.6rem;
+  color: var(--branco);
+  background: var(--azul);
+  border: 2px solid var(--azul);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.botao:hover { background: #022a47; }
+
+.erro {
+  min-height: 1.2em;
+  font-size: 0.95rem;
+  color: #b3262d;
+}
+
+.cadastro {
+  margin-top: 14px;
+  font-size: 1rem;
+  color: var(--azul);
+}
+
+/* Pop-up de mensagens */
+.popup {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  height: fit-content;
+  width: min(92vw, 420px);
+  padding: 28px 24px 24px;
+  text-align: center;
+  font-family: "Montserrat", sans-serif;
+  color: var(--azul);
+  background: var(--branco);
+  border: 0;
+  border-radius: 24px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+}
+.popup::backdrop { background: rgba(3, 57, 96, 0.65); }
+.popup h2 { font-size: 1.5rem; font-weight: 500; }
+.popup p { margin-top: 8px; font-size: 1rem; }
+.popup-botoes { display: flex; justify-content: center; margin-top: 22px; }
+.popup-ok {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 130px;
+  height: 40px;
+  font: inherit;
+  font-size: 1.1rem;
+  color: var(--branco);
+  background: #049a1a;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.popup-ok:hover { background: #037814; }
+.popup-ok:focus-visible { outline: 3px solid var(--azul); outline-offset: 2px; }
