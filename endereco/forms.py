@@ -6,6 +6,7 @@ import requests
 # Formulário dos Endereços
 
 class EndForm(forms.ModelForm):
+    cep = forms.CharField(max_length=9)
     class Meta:
         model = Endereco
         fields = [
@@ -21,7 +22,7 @@ class EndForm(forms.ModelForm):
 
     # Função de Verificação de Endereço Inválido
     def clean_cep(self):
-        cep = self.cleaned_data.get('cep', '')
+        cep = self.cleaned_data.get('cep')
         # Limpa o CEP para ter apenas números
         cep_formatado = ''.join(filter(str.isdigit, str(cep)))
 
