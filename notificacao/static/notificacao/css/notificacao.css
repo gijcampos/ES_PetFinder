@@ -1,0 +1,143 @@
+/* Tela de notificações, no mesmo padrão das listas de pets e de contatos */
+:root {
+  --azul: #033960;
+  --cartao: #a1717d;
+  --campo: #d9d9d9;
+  --branco: #ffffff;
+  --vermelho: #d00000;
+  --verde: #049a1a;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-family: "Montserrat", sans-serif;
+  color: var(--branco);
+  background: var(--azul);
+}
+
+header {
+  min-height: 170px;
+  display: flex;
+  align-items: center;
+  padding: 12px clamp(20px, 5vw, 56px);
+  background-color: var(--branco);
+  background-image: url("/static/core/img/pagina-patinhas-clara.png");
+  background-size: cover;
+  background-position: top left;
+}
+.logo { display: block; height: clamp(100px, 20vw, 134px); width: auto; max-width: 100%; }
+
+main { flex: 1; display: flex; min-width: 0; padding: 14px; }
+
+.cartao {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(16px, 2.4vw, 28px) clamp(14px, 2vw, 22px);
+  background: var(--cartao);
+  border: 1px solid #1d2a36;
+  border-radius: 28px;
+}
+
+.titulo-linha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 6px;
+}
+h1 {
+  font-weight: 300;
+  font-size: clamp(1.5rem, 4vw, 2.9rem);
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+.contador { font-size: 1rem; font-weight: 300; }
+
+.filtros { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+
+/* Botões contornados, iguais ao "Adicionar" das listas */
+.contorno {
+  display: inline-flex;
+  align-items: center;
+  height: 38px;
+  padding: 0 22px;
+  font: inherit;
+  font-size: 0.78rem;
+  color: #1d1d1d;
+  text-decoration: none;
+  background: none;
+  border: 1px solid #333;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.contorno:hover { background: rgba(255, 255, 255, 0.25); }
+
+/* Lista de notificações */
+.lista { list-style: none; display: flex; flex-direction: column; gap: 8px; margin-top: 18px; padding: 0 6px; }
+.item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 16px;
+  color: #222;
+  background: var(--campo);
+  border: 1px solid #9a9a9a;
+  border-radius: 12px;
+}
+.item.nova { border-left: 6px solid var(--azul); }
+.texto { min-width: 0; }
+.tipo { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; font-weight: 700; text-transform: uppercase; color: var(--azul); }
+.selo { padding: 2px 10px; font-size: 0.72rem; color: var(--branco); background: var(--azul); border-radius: 999px; }
+.mensagem { margin-top: 4px; font-size: 1rem; overflow-wrap: anywhere; }
+.data { margin-top: 4px; font-size: 0.85rem; color: #555; }
+
+.marcar {
+  flex: none;
+  height: 34px;
+  padding: 0 18px;
+  font: inherit;
+  font-size: 0.85rem;
+  color: var(--azul);
+  background: none;
+  border: 1px solid var(--azul);
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.marcar:hover { color: var(--branco); background: var(--azul); }
+
+.vazio { margin-top: 18px; padding: 14px 16px; color: #222; text-align: center; background: var(--campo); border-radius: 12px; }
+
+/* Botão do rodapé */
+.rodape { display: flex; justify-content: flex-end; margin-top: auto; padding: 24px 6px 0; }
+.voltar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 152px;
+  height: 40px;
+  font-size: 1.1rem;
+  color: var(--branco);
+  text-decoration: none;
+  background: var(--vermelho);
+  border-radius: 999px;
+}
+.voltar:hover { background: #a80000; }
+
+.contorno:focus-visible, .marcar:focus-visible, .voltar:focus-visible {
+  outline: 3px solid var(--branco);
+  outline-offset: 2px;
+}
+
+@media (max-width: 760px) {
+  .item { flex-direction: column; align-items: flex-start; }
+  .voltar { flex: 1; width: auto; }
+}

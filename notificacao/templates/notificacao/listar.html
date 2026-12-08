@@ -7,59 +7,66 @@
   <title>PetFinder | Notificações</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{% static 'core/css/index.css' %}">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'notificacao/css/notificacao.css' %}">
 </head>
 <body>
-  <header class="topo">
+  <header>
     <a href="{% url 'core:index' %}" aria-label="PetFinder - voltar ao início">
-      <img class="logo" src="{% static 'core/img/PetFinder-Logo.png' %}" alt="PetFinder">
+      <img class="logo" src="{% static 'core/img/PetFinder-Logo.png' %}" alt="PetFinder - Coleira inteligente">
     </a>
   </header>
 
-  <main class="pagina">
-    <div class="barra">
-      <h1>Notificações ({{ total_nao_lidas }} não lida{{ total_nao_lidas|pluralize }})</h1>
-      <div>
-        <a class="botao" href="{% url 'core:index' %}">Voltar</a>
-        {% if total_nao_lidas %}
-        <form method="post" action="{% url 'notificacao:marcar_todas_lidas' %}" style="display:inline;">
-          {% csrf_token %}
-          <button type="submit" class="botao">Marcar todas como lidas</button>
-        </form>
-        {% endif %}
-      </div>
-    </div>
-
-    <div style="margin-bottom: 16px;">
-      {% if apenas_nao_lidas %}
-      <a href="{% url 'notificacao:listar' %}">Ver todas</a>
-      {% else %}
-      <a href="{% url 'notificacao:listar' %}?nao_lidas=1">Ver apenas não lidas</a>
-      {% endif %}
-    </div>
-
+  <main>
     <section class="cartao">
-      {% if notificacoes %}
-      <ul style="list-style:none; padding:0;">
-        {% for n in notificacoes %}
-        <li style="padding: 12px 0; border-bottom: 1px solid #ddd;">
-          <strong>[{{ n.tipo }}]</strong>
-          {% if not n.lida %}<span>(Nova)</span>{% endif %}<br>
-          <span>{{ n.mensagem }}</span><br>
-          <small>{{ n.data_hora|date:"d/m/Y H:i" }}</small>
-          {% if not n.lida %}
-          <form method="post" action="{% url 'notificacao:marcar_lida' n.id_notificacao %}" style="margin-top:6px;">
+      <div class="titulo-linha">
+        <div>
+          <h1>Notificações</h1>
+          <p class="contador">{{ total_nao_lidas }} não lida{{ total_nao_lidas|pluralize }}</p>
+        </div>
+        <div class="filtros">
+          {% if apenas_nao_lidas %}
+          <a class="contorno" href="{% url 'notificacao:listar' %}">Ver todas</a>
+          {% else %}
+          <a class="contorno" href="{% url 'notificacao:listar' %}?nao_lidas=1">Ver apenas não lidas</a>
+          {% endif %}
+          {% if total_nao_lidas %}
+          <form method="post" action="{% url 'notificacao:marcar_todas_lidas' %}">
             {% csrf_token %}
-            <button type="submit">Marcar como lida</button>
+            <button type="submit" class="contorno">Marcar todas como lidas</button>
+          </form>
+          {% endif %}
+        </div>
+      </div>
+
+      {% if notificacoes %}
+      <ul class="lista">
+        {% for n in notificacoes %}
+        <li class="item{% if not n.lida %} nova{% endif %}">
+          <div class="texto">
+            <p class="tipo">
+              {% if n.tipo == 'SAIDA_RAIO' %}Saída do raio{% else %}Aviso{% endif %}
+              {% if not n.lida %}<span class="selo">Nova</span>{% endif %}
+            </p>
+            <p class="mensagem">{{ n.mensagem }}</p>
+            <p class="data">{{ n.data_hora|date:"d/m/Y H:i" }}</p>
+          </div>
+          {% if not n.lida %}
+          <form method="post" action="{% url 'notificacao:marcar_lida' n.id_notificacao %}">
+            {% csrf_token %}
+            <button type="submit" class="marcar">Marcar como lida</button>
           </form>
           {% endif %}
         </li>
         {% endfor %}
       </ul>
       {% else %}
-      <p>Nenhuma notificação encontrada.</p>
+      <p class="vazio">Nenhuma notificação encontrada.</p>
       {% endif %}
+
+      <div class="rodape">
+        <a class="voltar" href="{% url 'core:index' %}">Voltar</a>
+      </div>
     </section>
   </main>
 </body>
