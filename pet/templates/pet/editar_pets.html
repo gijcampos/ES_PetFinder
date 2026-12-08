@@ -1,0 +1,85 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PetFinder | Edição de pet</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/pet.css' %}">
+</head>
+<body>
+  <header>
+    <a href="{% url 'core:index' %}" aria-label="PetFinder - voltar ao início">
+      <img class="logo" src="{% static 'core/img/PetFinder-Logo.png' %}" alt="PetFinder - Coleira inteligente"
+           onerror="this.style.display='none'">
+    </a>
+  </header>
+
+  <main>
+    <section class="cartao">
+      <h1>Edição de pet</h1>
+
+      <form id="form-pet" method="POST">
+        {% csrf_token %}
+        <div class="grade">
+          <div class="nome">
+            <label for="nome">Nome*</label>
+            <input id="nome" name="nome" type="text" maxlength="60" value="{{ form.nome.value|default_if_none:'' }}" autocomplete="off" required>
+          </div>
+
+          <div class="idade">
+            <label for="idade">Idade*</label>
+            <input id="idade" name="idade" type="number" min="0" max="255" value="{{ form.idade.value|default_if_none:'' }}" autocomplete="off" required>
+          </div>
+
+          <div class="especie">
+            <label for="especie">Espécie*</label>
+            <input id="especie" name="especie" type="text" maxlength="30" value="{{ form.especie.value|default_if_none:'' }}" list="lista-especies" autocomplete="off" required>
+            <datalist id="lista-especies">
+              <option value="Cachorro">
+              <option value="Gato">
+            </datalist>
+          </div>
+
+          <div class="raca">
+            <label for="raca">Raça*</label>
+            <input id="raca" name="raca" type="text" maxlength="50" value="{{ form.raca.value|default_if_none:'' }}" autocomplete="off" required>
+          </div>
+
+          <div class="coleira">
+            <label for="id_disp_rastreamento">ID da coleira*</label>
+            <div class="campo-prefixo">
+              <span aria-hidden="true">#</span>
+              <input id="id_disp_rastreamento" name="id_coleira" type="text" value="{{ pets.id_coleira }}" readonly autocomplete="off" required>
+            </div>
+          </div>
+
+          <div class="obs">
+            <label for="obs">Observações:</label>
+            <textarea id="obs" name="observacao" maxlength="255" rows="2">{{ form.observacao.value|default_if_none:'' }}</textarea>
+          </div>
+        </div>
+
+        <p class="status" id="status" role="status">
+          {% for mensagem in messages %}{{ mensagem }} {% endfor %}
+          {% for campo in form %}{% for erro in campo.errors %}{{ campo.label }}: {{ erro }} {% endfor %}{% endfor %}
+          {% for erro in form.non_field_errors %}{{ erro }} {% endfor %}
+        </p>
+
+        <div class="rodape">
+          <p class="obrigatorio">*Campos obrigatórios</p>
+          <div class="acoes">
+            <button type="button" class="cancelar" id="cancelar">Cancelar</button>
+            <button type="submit" class="salvar">Salvar</button>
+          </div>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <script src="{% static 'js/pet.js' %}"></script>
+</body>
+</html>

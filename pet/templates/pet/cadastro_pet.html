@@ -8,15 +8,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
-  <!-- CSS renomeado e vinculado com a tag static do Django -->
-  <link rel="stylesheet" href="{% static 'pet.css' %}">
+  <link rel="stylesheet" href="{% static 'css/pet.css' %}">
 </head>
 <body>
   <header>
-    <!-- URL ajustada para a rota de listagem de pets configurada no urls.py -->
-    <a href="{% url 'listar_pets' %}" aria-label="PetFinder - voltar ao início">
-      <!-- Imagem vinculada com a tag static -->
-      <img class="logo" src="{% static 'PetFinder-Logo.png' %}" alt="PetFinder - Coleira inteligente"
+    <a href="{% url 'core:index' %}" aria-label="PetFinder - voltar ao início">
+      <img class="logo" src="{% static 'core/img/PetFinder-Logo.png' %}" alt="PetFinder - Coleira inteligente"
            onerror="this.style.display='none'">
     </a>
   </header>
@@ -25,23 +22,22 @@
     <section class="cartao">
       <h1>Cadastre seu pet!</h1>
 
-      <!-- Método POST e action apontando para a sua view adicionados -->
-      <form id="form-pet" method="POST" action="{% url 'cadastrar_pet' %}">
+      <form id="form-pet" method="POST">
         {% csrf_token %}
         <div class="grade">
           <div class="nome">
             <label for="nome">Nome*</label>
-            <input id="nome" name="nome" type="text" autocomplete="off" required>
+            <input id="nome" name="nome" type="text" maxlength="60" autocomplete="off" required value="{{ form.nome.value|default_if_none:'' }}">
           </div>
 
           <div class="idade">
             <label for="idade">Idade*</label>
-            <input id="idade" name="idade" type="number" autocomplete="off" required>
+            <input id="idade" name="idade" type="number" min="0" max="255" autocomplete="off" required value="{{ form.idade.value|default_if_none:'' }}">
           </div>
 
           <div class="especie">
             <label for="especie">Espécie*</label>
-            <input id="especie" name="especie" type="text" list="lista-especies" autocomplete="off" required>
+            <input id="especie" name="especie" type="text" maxlength="30" list="lista-especies" autocomplete="off" required value="{{ form.especie.value|default_if_none:'' }}">
             <datalist id="lista-especies">
               <option value="Cachorro">
               <option value="Gato">
@@ -50,25 +46,28 @@
 
           <div class="raca">
             <label for="raca">Raça*</label>
-            <input id="raca" name="raca" type="text" autocomplete="off" required>
+            <input id="raca" name="raca" type="text" maxlength="50" autocomplete="off" required value="{{ form.raca.value|default_if_none:'' }}">
           </div>
 
           <div class="coleira">
             <label for="id_disp_rastreamento">ID da coleira*</label>
             <div class="campo-prefixo">
               <span aria-hidden="true">#</span>
-              <!-- Nome e ID alterados para bater com o models.py -->
-              <input id="id_disp_rastreamento" name="id_disp_rastreamento" type="text" autocomplete="off" required>
+              <input id="id_disp_rastreamento" name="id_coleira" type="text" maxlength="9" autocomplete="off" required value="{{ form.id_coleira.value|default_if_none:'' }}">
             </div>
           </div>
 
           <div class="obs">
             <label for="obs">Observações:</label>
-            <textarea id="obs" name="obs" rows="1"></textarea>
+            <textarea id="obs" name="observacao" maxlength="255" rows="2">{{ form.observacao.value|default_if_none:'' }}</textarea>
           </div>
         </div>
 
-        <p class="status" id="status" role="status"></p>
+        <p class="status" id="status" role="status">
+          {% for mensagem in messages %}{{ mensagem }} {% endfor %}
+          {% for campo in form %}{% for erro in campo.errors %}{{ campo.label }}: {{ erro }} {% endfor %}{% endfor %}
+          {% for erro in form.non_field_errors %}{{ erro }} {% endfor %}
+        </p>
 
         <div class="rodape">
           <p class="obrigatorio">*Campos obrigatórios</p>
@@ -81,7 +80,6 @@
     </section>
   </main>
 
-  <!-- Chamada para o arquivo JS isolado -->
-  <script src="{% static 'pet.js' %}"></script>
+  <script src="{% static 'js/pet.js' %}"></script>
 </body>
 </html>

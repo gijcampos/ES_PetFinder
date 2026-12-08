@@ -21,7 +21,7 @@ body {
   color: var(--azul);
   background-color: var(--branco);
   /* O caminho da imagem foi alterado para referenciar a pasta img corretamente */
-  background-image: url("../img/pagina-patinhas.png");
+  background-image: url("/static/core/img/pagina-patinhas.png");
   background-size: cover;
 }
 
@@ -36,8 +36,9 @@ body {
 
 .logo {
   display: block;
-  width: clamp(300px, 85vw, 800px);
-  height: auto;
+  height: clamp(140px, 38vh, 380px);
+  width: auto;
+  max-width: 100%;
 }
 
 .sr-only {

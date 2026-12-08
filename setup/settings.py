@@ -12,7 +12,7 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 
 from pathlib import Path
 from dotenv import load_dotenv
-import os
+import os, sys
 
 load_dotenv() # Carrega as variaveis do .env para o sistema
 
@@ -47,6 +47,10 @@ INSTALLED_APPS = [
     'pet',
     'endereco',
     'emergencia',
+    'notificacao',
+    'clinica',
+    'agendamento',
+    'core'
 ]
 
 MIDDLEWARE = [
@@ -97,6 +101,23 @@ DATABASES = {
     }
 }
 
+if 'test' in sys.argv:
+    DATABASES['default'] = {
+        'ENGINE': 'django.db.backends.sqlite3',
+        'NAME': ':memory:',
+    }
+    TEST_RUNNER = 'setup.test_runner.ManagedModelTestRunner'
+    MIGRATION_MODULES = {
+        'tutor': None,
+        'pet': None,
+        'notificacao': None,
+        'endereco': None,
+        'emergencia': None,
+        'clinica': None,
+        'agendamento': None,
+        'core': None,
+    }
+
 
 # Password validation
 # https://docs.djangoproject.com/en/6.1/ref/settings/#auth-password-validators
@@ -120,9 +141,9 @@ AUTH_PASSWORD_VALIDATORS = [
 # Internationalization
 # https://docs.djangoproject.com/en/6.1/topics/i18n/
 
-LANGUAGE_CODE = 'en-us'
+LANGUAGE_CODE = 'pt-br'
 
-TIME_ZONE = 'UTC'
+TIME_ZONE = 'America/Sao_Paulo'
 
 USE_I18N = True
 
@@ -138,8 +159,30 @@ STATIC_URL = 'static/'
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
-MAILERS = {
-    'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
-    },
-}
+DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'petfinder@gmail.com')
+
+if os.environ.get('EMAIL_HOST'):
+    MAILERS = {
+        'default': {
+            'BACKEND': 'django.core.mail.backends.smtp.EmailBackend',
+            'OPTIONS': {
+                'host': os.environ.get('EMAIL_HOST'),
+                'port': int(os.environ.get('EMAIL_PORT', '587')),
+                'username': os.environ.get('EMAIL_HOST_USER', ''),
+                'password': os.environ.get('EMAIL_HOST_PASSWORD', ''),
+                'use_tls': os.environ.get('EMAIL_USE_TLS', 'true').lower() in ('1', 'true', 'yes'),
+                'use_ssl': os.environ.get('EMAIL_USE_SSL', 'false').lower() in ('1', 'true', 'yes'),
+            },
+        },
+    }
+else:
+    MAILERS = {
+        'default': {
+            'BACKEND': 'django.core.mail.backends.console.EmailBackend',
+        },
+    }
+
+LOGIN_URL = "/tutor/login/"
+LOGIN_REDIRECT_URL = "/"
+
+TEST_RUNNER = 'setup.test_runner.ManagedModelTestRunner'

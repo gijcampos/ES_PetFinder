@@ -1,60 +1,93 @@
+from django.contrib import messages
 from django.shortcuts import render, redirect, get_object_or_404
+from tutor.models import Tutor
 from .forms import ContatoEmergenciaForm
-from tutor.models import Cadastro
 from .models import ContatoEmergencia
+from .services import definir_contato_principal
+
+
+def _validar_tutor_logado(request, id_tutor):
+    """Exige sessão autenticada e impede acesso a contatos de outro tutor."""
+    id_usuario = request.session.get('id_usuario')
+    if not id_usuario:
+        return redirect('tutor:login')
+    if id_usuario != id_tutor:
+        return redirect('core:index')
+    return None
+
 
 def cadastro(request, id_tutor):
-    tutor = get_object_or_404(Cadastro, id=id_tutor)
+    bloqueio = _validar_tutor_logado(request, id_tutor)
+    if bloqueio:
+        return bloqueio
+
+    tutor = get_object_or_404(Tutor, pk=id_tutor)
 
     if request.method == 'POST':
-        form = ContatoEmergenciaForm(request.POST)
+        form = ContatoEmergenciaForm(request.POST, tutor=tutor)
 
         if form.is_valid():
-            contato = form.save(commit=False)
-            contato.tutor = tutor
-            contato.save()
-
-            return redirect() # --> ALGUMA ROTA HTML PARA DEPOIS DE SALVAR O CONTATO !!!
-
+            form.save_para_tutor(tutor)
+            messages.success(request, 'Contato de emergência cadastrado com sucesso!')
+            return redirect('listar_emergencia', id_tutor=id_tutor)
     else:
-        form = ContatoEmergenciaForm()
+        form = ContatoEmergenciaForm(tutor=tutor)
 
-    return render(request, 'emergencia/', {'form': form, 'tutor': tutor}) # --> ALGUMA ROTA HMTL PARA A TELA DE CADASTRO !!!
+    return render(request, 'emergencia/cadastro.html', {'form': form, 'tutor': tutor})
 
-# ===== EDIÇÃO =====    
 
-def editar(request, id_contato):
-    contato = get_object_or_404(ContatoEmergencia, id=id_contato)
+def editar(request, id_tutor, id_contato):
+    bloqueio = _validar_tutor_logado(request, id_tutor)
+    if bloqueio:
+        return bloqueio
+
+    contato = get_object_or_404(ContatoEmergencia, id_tutor=id_tutor, id_contato=id_contato)
 
     if request.method == 'POST':
-        form = ContatoEmergenciaForm(request.POST, instance=contato)
+        form = ContatoEmergenciaForm(request.POST, instance=contato, tutor=contato.id_tutor)
 
         if form.is_valid():
-            form.save()
-            return redirect('login')
-
+            form.save_para_tutor(contato.id_tutor)
+            messages.success(request, 'Contato de emergência atualizado com sucesso!')
+            return redirect('listar_emergencia', id_tutor=id_tutor)
     else:
-        form = ContatoEmergenciaForm(instance=contato)
+        form = ContatoEmergenciaForm(instance=contato, tutor=contato.id_tutor)
 
-    return render(request, 'emergencia/', {'form': form, 'contato': contato}) # --> COLOCAR ALGUMA ROTA HTML PARA EDIÇÃO DE CADASTRO !!!
+    return render(request, 'emergencia/editar.html', {'form': form, 'contato': contato})
 
-# ===== EXCLUSÃO =====
 
-def excluir(request, id_contato):
-    contato = get_object_or_404(ContatoEmergencia, id=id_contato)
+def excluir(request, id_tutor, id_contato):
+    bloqueio = _validar_tutor_logado(request, id_tutor)
+    if bloqueio:
+        return bloqueio
+
+    contato = get_object_or_404(ContatoEmergencia, id_tutor=id_tutor, id_contato=id_contato)
 
     if request.method == 'POST':
         contato.delete()
+        messages.success(request, 'Contato de emergência excluído com sucesso!')
 
-        return redirect('login') # --> COLOCAR ALGUMA ROTA PARA DEPOIS DA EXCLUSÃO DO CONTATO DE EMERGENCIA !!!
+    return redirect('listar_emergencia', id_tutor=id_tutor)
 
-    return render(request, 'emergencia/', {'contato': contato}) # --> COLOCAR ALGUMA ROTA PARA A TELA DE EXCLUSÃO DE CONTATO !!!
-
-# ===== LISTAGEM =====
 
 def listar(request, id_tutor):
-    tutor = get_object_or_404(Cadastro, id=id_tutor)
+    bloqueio = _validar_tutor_logado(request, id_tutor)
+    if bloqueio:
+        return bloqueio
 
-    contatos = ContatoEmergencia.objects.filter(tutor=tutor)
+    tutor = get_object_or_404(Tutor, pk=id_tutor)
 
-    return render(request, 'emergencia/', {'contatos': contatos, 'tutor': tutor}) # --> COLOCAR UMA ROTA HTML PARA A LISTAGEM DE CONTATOS DE EMERGERNCIA !!!
+    if request.method == 'POST':
+        principal_id = request.POST.get('principal')
+        if principal_id and principal_id.isdigit():
+            if definir_contato_principal(tutor, int(principal_id)):
+                messages.success(request, 'Contato principal atualizado com sucesso!')
+        return redirect('listar_emergencia', id_tutor=id_tutor)
+
+    contatos = (
+        ContatoEmergencia.objects.filter(id_tutor=tutor)
+        .select_related('id_contato')
+        .order_by('-principal', 'id_contato__nome')
+    )
+
+    return render(request, 'emergencia/listar.html', {'contatos': contatos, 'tutor': tutor})
