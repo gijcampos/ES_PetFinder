@@ -28,22 +28,25 @@ body {
 
 /* No header (apontando para a pasta global static/img/): */
 header {
+  min-height: 170px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 16px 40px;
+  padding: 12px clamp(20px, 5vw, 56px);
   background-color: var(--branco);
   background-image: url("/static/core/img/pagina-patinhas-clara.png");
   background-size: cover;
+  background-position: top left;
 }
 .brand { display: flex; align-items: center; gap: 14px; text-decoration: none; }
 .brand svg { width: 64px; height: 64px; }
 .brand b { display: block; font-size: 2rem; font-weight: 700; letter-spacing: .02em; color: var(--azul); line-height: 1; }
 .brand small { font-size: .7rem; letter-spacing: .18em; color: var(--azul); font-weight: 600; }
-.logo { display: block; width: clamp(130px, 22vw, 180px); height: auto; }
-.btn-voltar { display: inline-flex; align-items: center; height: 40px; padding: 0 24px; font-size: 1rem; text-decoration: none; color: var(--branco); background: var(--azul); border-radius: 999px; white-space: nowrap; }
-.btn-voltar:hover { background: #022a48; }
+.logo { display: block; height: clamp(100px, 20vw, 134px); width: auto; max-width: 100%; }
+/* Botão voltar no rodapé do cartão, no padrão das outras telas */
+.rodape { display: flex; justify-content: flex-end; padding: 24px 6px 0; }
+.voltar { display: inline-flex; align-items: center; justify-content: center; width: 152px; height: 40px; font-size: 1.1rem; text-decoration: none; color: var(--branco); background: var(--vermelho, #d00000); border-radius: 999px; }
+.voltar:hover { background: #a80000; }
+.voltar:focus-visible { outline: 3px solid var(--branco); outline-offset: 2px; }
 
 main { flex: 1; display: flex; padding: 14px; }
 .cartao {

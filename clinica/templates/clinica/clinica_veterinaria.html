@@ -15,10 +15,6 @@
     <a href="{% url 'core:index' %}" aria-label="PetFinder - voltar ao início">
       <img class="logo" src="{% static 'core/img/PetFinder-Logo.png' %}" alt="PetFinder - Coleira inteligente">
     </a>
-    <nav class="header-acoes" aria-label="Ações de clínicas">
-      <a class="botao botao-secundario" href="{% url 'core:index' %}">Voltar</a>
-      <a class="botao" href="{% url 'clinica:cadastrar_clinica' id_tutor=tutor.pk %}">+ Cadastrar clínica</a>
-    </nav>
   </header>
 
   <main>
@@ -54,6 +50,11 @@
       </div>
 
       <ul id="lista" class="lista" aria-live="polite"></ul>
+
+      <div class="rodape">
+        <a class="voltar" href="{% url 'core:index' %}">Voltar</a>
+        <a class="cadastrar" href="{% url 'clinica:cadastrar_clinica' id_tutor=tutor.pk %}">+ Cadastrar clínica</a>
+      </div>
     </section>
   </main>
 

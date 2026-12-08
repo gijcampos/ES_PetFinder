@@ -19,10 +19,6 @@
       alt="PetFinder - Coleira inteligente"
     >
   </a>
-
-  <a class="btn-voltar" id="voltar" href="{% url 'core:index' %}">
-    &larr; Voltar ao ambiente
-  </a>
 </header>
 
 <main>
@@ -59,6 +55,10 @@
           <p class="nota" id="nota"></p>
         </aside>
       </div>
+    </div>
+
+    <div class="rodape">
+      <a class="voltar" id="voltar" href="{% url 'core:index' %}">Voltar</a>
     </div>
   </section>
 </main>

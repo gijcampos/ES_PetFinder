@@ -31,7 +31,6 @@ header {
   background-size: cover;
   background-position: top left;
 }
-.header-acoes { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .logo { display: block; height: clamp(100px, 20vw, 134px); width: auto; max-width: 100%; }
 
 main { flex: 1; display: flex; padding: clamp(14px, 2.4vw, 26px); }
@@ -40,7 +39,7 @@ main { flex: 1; display: flex; padding: clamp(14px, 2.4vw, 26px); }
   flex: 1;
   display: grid;
   grid-template-columns: minmax(0, 1fr) clamp(300px, 30vw, 362px);
-  grid-template-rows: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
   gap: 28px;
   height: calc(100vh - 170px - 52px);
   min-height: 560px;
@@ -224,17 +223,27 @@ main { flex: 1; display: flex; padding: clamp(14px, 2.4vw, 26px); }
   .mapa { min-height: 340px; }
   .lista { max-height: 440px; }
 }
-/* Botões do cabeçalho da lista de clínicas */
-.botao {
-  padding: 10px 22px;
-  font: inherit;
-  font-weight: 700;
+/* Botões do rodapé, no padrão das outras telas: voltar vermelho e ação principal verde */
+.rodape { grid-column: 1 / -1; display: flex; justify-content: flex-end; gap: 38px; padding: 0 6px; }
+.rodape a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 152px;
+  height: 40px;
+  padding: 0 22px;
+  font-size: 1.1rem;
   color: var(--branco);
-  background: var(--azul);
-  border: 0;
-  border-radius: 14px;
-  cursor: pointer;
   text-decoration: none;
+  border-radius: 999px;
 }
-.botao:hover { filter: brightness(1.2); }
-.botao-secundario { color: var(--azul); background: var(--branco); }
+.voltar { background: var(--vermelho); }
+.cadastrar { background: #049a1a; }
+.voltar:hover { background: #a80000; }
+.cadastrar:hover { background: #037814; }
+.rodape a:focus-visible { outline: 3px solid var(--branco); outline-offset: 2px; }
+
+@media (max-width: 760px) {
+  .rodape { gap: 16px; }
+  .rodape a { flex: 1; min-width: 0; }
+}
